@@ -48,6 +48,8 @@ $user_name = $_SESSION['user']['fullname'] ?? 'User';
       border-right: 1px solid var(--border-color);
       padding: 1.5rem;
       z-index: 1000;
+      display: flex;
+      flex-direction: column;
     }
 
     .sidebar .logo-wrapper {
@@ -226,7 +228,7 @@ $user_name = $_SESSION['user']['fullname'] ?? 'User';
       <img src="images/MindCare.png" alt="MindCare Logo" class="logo-img" />
     </div>
 
-    <nav class="nav flex-column">
+    <nav class="nav flex-column" style="flex: 1;">
       <a class="nav-link" href="dashboard.php">
         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
         DASHBOARD
@@ -252,6 +254,12 @@ $user_name = $_SESSION['user']['fullname'] ?? 'User';
         FAQS
       </a>
     </nav>
+
+    <!-- Logout Button at Bottom -->
+    <a href="logout.php" class="nav-link" style="margin-top: auto; color: #ef5350; border-top: 1px solid var(--border-color); padding-top: 1rem;">
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+      LOGOUT
+    </a>
   </div>
 
   <!-- Main Content -->

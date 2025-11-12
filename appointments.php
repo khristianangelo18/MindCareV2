@@ -3,6 +3,7 @@ session_start();
 include 'supabase.php';
 
 $user_id = $_SESSION['user']['id'];
+$user_name = $_SESSION['user']['fullname'] ?? 'User';
 
 // Get appointments with specialist information using Supabase foreign key syntax
 $appointments = supabaseSelect(
@@ -12,62 +13,387 @@ $appointments = supabaseSelect(
   'appointment_date.asc'
 );
 ?>
-
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>My Appointments</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="style.css" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Appointments - MindCare</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary-teal: #5ad0be;
+      --primary-teal-dark: #1aa592;
+      --text-dark: #2b2f38;
+      --text-muted: #7a828e;
+      --bg-light: #f8f9fa;
+      --sidebar-bg: #f5f6f7;
+      --card-bg: #ffffff;
+      --border-color: #e9edf5;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--bg-light);
+      color: var(--text-dark);
+      overflow-x: hidden;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 250px;
+      height: 100vh;
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--border-color);
+      padding: 1.5rem;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar .logo-wrapper {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .sidebar .logo-img {
+      max-width: 100px;
+    }
+
+    .sidebar .nav-link {
+      color: #2b2f38;
+      padding: 0.65rem 1rem;
+      border-radius: 8px;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 500;
+      font-size: 0.625rem;
+      text-decoration: none;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      transition: all 0.3s ease;
+    }
+
+    .sidebar .nav-link:hover {
+      background-color: rgba(90, 208, 190, 0.1);
+      color: #5ad0be;
+    }
+
+    .sidebar .nav-link.active {
+      background-color: #5ad0be;
+      color: #ffffff;
+    }
+
+    /* Main Content Area */
+    .main-wrapper {
+      margin-left: 250px;
+      padding: 2rem;
+      width: calc(100% - 250px);
+      min-height: 100vh;
+    }
+
+    .content-inner {
+      max-width: 100%;
+      width: 100%;
+    }
+
+    /* Header */
+    .page-header {
+      margin-bottom: 2rem;
+    }
+
+    .page-header h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-bottom: 0.5rem;
+    }
+
+    .page-header h1 .user-name {
+      color: var(--primary-teal);
+    }
+
+    .page-header .subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* Alert */
+    .alert {
+      border-radius: 8px;
+      border: none;
+      margin-bottom: 2rem;
+    }
+
+    .alert-success {
+      background-color: rgba(90, 208, 190, 0.1);
+      color: var(--primary-teal-dark);
+    }
+
+    .alert-info {
+      background-color: rgba(90, 208, 190, 0.05);
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+    }
+
+    /* Section Box */
+    .section-box {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .section-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--text-dark);
+      margin: 0 0 1.5rem 0;
+    }
+
+    /* Table Styling */
+    .appointments-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      margin-top: 1rem;
+    }
+
+    .appointments-table thead tr {
+      background: var(--bg-light);
+    }
+
+    .appointments-table th {
+      padding: 1rem;
+      text-align: left;
+      font-weight: 600;
+      font-size: 0.85rem;
+      color: var(--text-dark);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 2px solid var(--border-color);
+    }
+
+    .appointments-table td {
+      padding: 1rem;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 0.9rem;
+      color: var(--text-dark);
+    }
+
+    .appointments-table tbody tr {
+      transition: background-color 0.2s ease;
+    }
+
+    .appointments-table tbody tr:hover {
+      background-color: rgba(90, 208, 190, 0.03);
+    }
+
+    /* Status Badge */
+    .status-badge {
+      display: inline-block;
+      padding: 0.35rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      text-transform: capitalize;
+    }
+
+    .status-badge.pending {
+      background-color: rgba(255, 193, 7, 0.1);
+      color: #f57c00;
+    }
+
+    .status-badge.confirmed {
+      background-color: rgba(76, 175, 80, 0.1);
+      color: #2e7d32;
+    }
+
+    .status-badge.cancelled {
+      background-color: rgba(244, 67, 54, 0.1);
+      color: #c62828;
+    }
+
+    /* Action Buttons */
+    .action-buttons {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .btn-action {
+      padding: 0.4rem 0.9rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      border: 1px solid;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn-cancel {
+      background: transparent;
+      border-color: #ef5350;
+      color: #ef5350;
+    }
+
+    .btn-cancel:hover {
+      background: #ef5350;
+      color: white;
+    }
+
+    .btn-reschedule {
+      background: transparent;
+      border-color: #ffa726;
+      color: #ffa726;
+    }
+
+    .btn-reschedule:hover {
+      background: #ffa726;
+      color: white;
+    }
+
+    /* Back Button */
+    .btn-back {
+      background: transparent;
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      font-weight: 500;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-block;
+      margin-top: 1rem;
+    }
+
+    .btn-back:hover {
+      background: var(--bg-light);
+      border-color: var(--primary-teal);
+      color: var(--primary-teal);
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+    }
+
+    .empty-state svg {
+      width: 80px;
+      height: 80px;
+      margin-bottom: 1rem;
+      opacity: 0.3;
+    }
+
+    .empty-state h4 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--text-dark);
+      margin-bottom: 0.5rem;
+    }
+
+    .empty-state p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
+      
+      .main-wrapper {
+        margin-left: 0;
+        width: 100%;
+        padding: 1.5rem;
+      }
+
+      .section-box {
+        padding: 1.5rem;
+        overflow-x: auto;
+      }
+
+      .appointments-table {
+        min-width: 600px;
+      }
+
+      .action-buttons {
+        flex-direction: column;
+      }
+    }
+  </style>
 </head>
 <body>
-  <div class="d-flex">
-    <!-- Sidebar -->
-    <div id="sidebar" class="sidebar d-flex flex-column align-items-center p-3">
-      <div class="logo-wrapper mb-3">
-        <img src="images/MindCare.png" alt="MindCare Logo" class="logo-img" style="max-width: 120px;" />
-      </div>
 
-      <div class="dropdown w-100 mb-3">
-        <button class="btn btn-outline-light dropdown-toggle w-100" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-          Resources
-        </button>
-        <ul class="dropdown-menu w-100">
-          <li><h6 class="dropdown-header">Services</h6></li>
-          <li><span class="dropdown-item-text">Mental Health Assessments</span></li>
-          <li><span class="dropdown-item-text">Personalized Recommendations</span></li>
-          <li><span class="dropdown-item-text">Appointment Booking</span></li>
-          <li><span class="dropdown-item-text">Progress Tracking Dashboard</span></li>
-          <li><hr class="dropdown-divider"></li>
-          <li><h6 class="dropdown-header">Therapies</h6></li>
-          <li><span class="dropdown-item-text">Cognitive Behavioral Therapy</span></li>
-          <li><span class="dropdown-item-text">Mindfulness-Based Therapy</span></li>
-          <li><span class="dropdown-item-text">Interpersonal Therapy</span></li>
-          <li><span class="dropdown-item-text">Supportive Counseling</span></li>
-        </ul>
-      </div>
-
-      <nav class="nav flex-column w-100 text-center">
-        <a class="nav-link" href="assessment.php">Assessment</a>
-        <a class="nav-link" href="recommendations.php">Recommendations</a>
-        <a class="nav-link" href="book_appointment.php">Book Appointment</a>
-        <a class="nav-link fw-bold" href="appointments.php">My Appointments</a>
-        <a class="nav-link" href="profile.php">Profile</a>
-        <a class="nav-link" href="faq.php">FAQ</a>
-        <a class="nav-link text-danger fw-bold" href="logout.php">Logout</a>
-      </nav>
-
-      <button id="themeToggle" class="btn btn-outline-light d-flex align-items-center gap-2 mt-4">
-        <span id="themeIcon">🌞</span>
-        <span id="themeLabel">Light Mode</span>
-      </button>
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="logo-wrapper">
+      <img src="images/MindCare.png" alt="MindCare Logo" class="logo-img" />
     </div>
 
-    <!-- Main Content -->
-    <div class="container py-5 fade-in">
-      <h3 class="mb-4">My Appointments</h3>
+    <nav class="nav flex-column" style="flex: 1;">
+      <a class="nav-link" href="dashboard.php">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+        DASHBOARD
+      </a>
+      <a class="nav-link" href="assessment.php">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+        ASSESSMENT
+      </a>
+      <a class="nav-link" href="book_appointment.php">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+        BOOK APPOINTMENT
+      </a>
+      <a class="nav-link active" href="appointments.php">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><line x1="20" y1="8" x2="20" y2="14"></line><line x1="23" y1="11" x2="17" y2="11"></line></svg>
+        MY APPOINTMENTS
+      </a>
+      <a class="nav-link" href="profile.php">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+        PROFILE
+      </a>
+      <a class="nav-link" href="faq.php">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+        FAQS
+      </a>
+    </nav>
 
+    <!-- Logout Button at Bottom -->
+    <a href="logout.php" class="nav-link" style="margin-top: auto; color: #ef5350; border-top: 1px solid var(--border-color); padding-top: 1rem;">
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+      LOGOUT
+    </a>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-wrapper">
+    <div class="content-inner">
+      
+      <!-- Header -->
+      <div class="page-header">
+        <h1>Hello, <span class="user-name"><?= htmlspecialchars($user_name) ?></span>!</h1>
+        <p class="subtitle">Manage your appointments with our specialists</p>
+      </div>
+
+      <!-- Success Alert -->
       <?php if (isset($_GET['success'])): ?>
         <div class="alert alert-success alert-dismissible fade show" role="alert">
           <?= htmlspecialchars($_GET['success']) ?>
@@ -75,69 +401,68 @@ $appointments = supabaseSelect(
         </div>
       <?php endif; ?>
 
-      <?php if (count($appointments) > 0): ?>
-        <table class="table table-bordered">
-          <thead class="table-light">
-            <tr>
-              <th>Date</th>
-              <th>Time</th>
-              <th>Specialist</th>
-              <th>Status</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            <?php foreach ($appointments as $row): ?>
-              <tr>
-                <td><?= date('M d, Y', strtotime($row['appointment_date'])) ?></td>
-                <td><?= date('g:i A', strtotime($row['appointment_time'])) ?></td>
-                <td><?= htmlspecialchars($row['users']['fullname'] ?? 'N/A') ?></td>
-                <td><span class="badge bg-info"><?= $row['status'] ?></span></td>
-                <td class="d-flex gap-2">
-                  <form method="POST" action="delete_appointment.php" onsubmit="return confirm('Are you sure you want to cancel this appointment?');">
-                    <input type="hidden" name="appointment_id" value="<?= $row['id'] ?>">
-                    <button type="submit" class="btn btn-sm btn-outline-danger">Cancel</button>
-                  </form>
-                  <form method="GET" action="reschedule_appointment.php">
-                    <input type="hidden" name="appointment_id" value="<?= $row['id'] ?>">
-                    <button type="submit" class="btn btn-sm btn-outline-warning">Reschedule</button>
-                  </form>
-                </td>
-              </tr>
-            <?php endforeach; ?>
-          </tbody>
-        </table>
-      <?php else: ?>
-        <div class="alert alert-info">You have no appointments yet.</div>
-      <?php endif; ?>
+      <!-- Appointments Section -->
+      <div class="section-box">
+        <h5 class="section-title">Your Appointments</h5>
 
-      <a href="index.php" class="btn btn-outline-secondary mt-4">🏠 Back to Home</a>
+        <?php if (count($appointments) > 0): ?>
+          <table class="appointments-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Specialist</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <?php foreach ($appointments as $row): ?>
+                <tr>
+                  <td><?= date('M d, Y', strtotime($row['appointment_date'])) ?></td>
+                  <td><?= date('g:i A', strtotime($row['appointment_time'])) ?></td>
+                  <td><?= htmlspecialchars($row['users']['fullname'] ?? 'N/A') ?></td>
+                  <td>
+                    <span class="status-badge <?= strtolower($row['status']) ?>">
+                      <?= ucfirst($row['status']) ?>
+                    </span>
+                  </td>
+                  <td>
+                    <div class="action-buttons">
+                      <form method="POST" action="delete_appointment.php" style="display: inline;" onsubmit="return confirm('Are you sure you want to cancel this appointment?');">
+                        <input type="hidden" name="appointment_id" value="<?= $row['id'] ?>">
+                        <button type="submit" class="btn-action btn-cancel">Cancel</button>
+                      </form>
+                      <form method="GET" action="reschedule_appointment.php" style="display: inline;">
+                        <input type="hidden" name="appointment_id" value="<?= $row['id'] ?>">
+                        <button type="submit" class="btn-action btn-reschedule">Reschedule</button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              <?php endforeach; ?>
+            </tbody>
+          </table>
+        <?php else: ?>
+          <div class="empty-state">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            <h4>No Appointments Yet</h4>
+            <p>You haven't booked any appointments. Book your first appointment to get started!</p>
+          </div>
+        <?php endif; ?>
+
+        <a href="book_appointment.php" class="btn-back">📅 Book New Appointment</a>
+      </div>
+
     </div>
   </div>
 
   <!-- Scripts -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-  <script>
-    const toggleBtn = document.getElementById('themeToggle');
-    const icon = document.getElementById('themeIcon');
-    const label = document.getElementById('themeLabel');
-
-    const prefersDark = localStorage.getItem('dark-mode') === 'true';
-    if (prefersDark) {
-      document.body.classList.add('dark-mode');
-      icon.textContent = '🌙';
-      label.textContent = 'Dark Mode';
-    }
-
-    toggleBtn.addEventListener('click', () => {
-      document.body.classList.toggle('dark-mode');
-      const isDark = document.body.classList.contains('dark-mode');
-      localStorage.setItem('dark-mode', isDark);
-      icon.classList.add('rotate');
-      setTimeout(() => icon.classList.remove('rotate'), 500);
-      icon.textContent = isDark ? '🌙' : '🌞';
-      label.textContent = isDark ? 'Dark Mode' : 'Light Mode';
-    });
-  </script>
 </body>
 </html>
