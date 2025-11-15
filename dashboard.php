@@ -115,7 +115,6 @@ $recommendations = [
     }
 
     /* Sidebar */
-    /* Sidebar */
     .sidebar {
       position: fixed;
       left: 0;
@@ -136,7 +135,7 @@ $recommendations = [
     }
 
     .sidebar .logo-img {
-      max-width: 100px;
+      max-width: 125px;
     }
 
     .sidebar .nav-link {
@@ -186,10 +185,10 @@ $recommendations = [
       min-height: 100vh;
     }
 
-    /* Header Section */
+    /* Header Section - REDUCED TOP MARGIN */
     .dashboard-header {
       margin-bottom: 2rem;
-      margin-top: 7rem;
+      margin-top: 0;
     }
 
     .dashboard-header h1 {
@@ -412,10 +411,9 @@ $recommendations = [
 </head>
 <body>
   <!-- Sidebar -->
-  <!-- Sidebar -->
   <div class="sidebar">
     <div class="logo-wrapper">
-      <img src="images/MindCare.png" alt="MindCare Logo" class="logo-img" />
+      <img src="images/Mindcare.png" alt="MindCare Logo" class="logo-img" />
     </div>
 
     <nav class="nav flex-column" style="flex: 1;">
@@ -551,6 +549,8 @@ $recommendations = [
               </div>
             </div>
           <?php endforeach; ?>
+        <?php else: ?>
+          <p class="text-muted text-center">No upcoming appointments</p>
         <?php endif; ?>
       </div>
     </div>

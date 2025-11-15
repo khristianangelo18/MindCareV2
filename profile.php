@@ -63,7 +63,7 @@ $initials = strtoupper(substr($user_name, 0, 1) . (strpos($user_name, ' ') !== f
     }
 
     .sidebar .logo-img {
-      max-width: 100px;
+      max-width: 125px;
     }
 
     .sidebar .nav-link {
@@ -365,7 +365,7 @@ $initials = strtoupper(substr($user_name, 0, 1) . (strpos($user_name, ' ') !== f
   <!-- Sidebar -->
   <div class="sidebar">
     <div class="logo-wrapper">
-      <img src="images/MindCare.png" alt="MindCare Logo" class="logo-img" />
+      <img src="images/Mindcare.png" alt="MindCare Logo" class="logo-img" />
     </div>
 
     <nav class="nav flex-column" style="flex: 1;">

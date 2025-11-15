@@ -13,6 +13,8 @@ $specialists = [
   8 => [
     'name' => 'Dr. Santos',
     'role' => 'Psychologist',
+    'description' => 'Registered Psychologist',
+    'profile_pic' => 'images/Tiu_Main.jpg',
     'availability' => [
       'Monday' => ['09:00 AM', '10:00 AM', '02:00 PM'],
       'Tuesday' => ['09:00 AM', '11:00 AM'],
@@ -24,6 +26,8 @@ $specialists = [
   9 => [
     'name' => 'Dr. Reyes',
     'role' => 'Psychiatrist',
+    'description' => 'Registered and Certified Psychiatrist',
+    'profile_pic' => 'images/Tiu_Main.jpg',
     'availability' => [
       'Monday' => ['08:00 AM', '01:00 PM'],
       'Tuesday' => ['10:00 AM', '03:00 PM'],
@@ -50,17 +54,17 @@ $specialists = [
 
     :root {
       --primary-teal: #5ad0be;
-      --primary-teal-dark: #1aa592;
+      --primary-teal-dark: #17a08d;
       --text-dark: #2b2f38;
-      --text-muted: #7a828e;
-      --bg-light: #f8f9fa;
+      --text-muted: #6b7280;
+      --bg-light: #ffffff;
       --sidebar-bg: #f5f6f7;
-      --card-bg: #ffffff;
-      --border-color: #e9edf5;
+      --card-bg: #f9fafb;
+      --border-color: #e5e7eb;
     }
 
     body {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', sans-serif;
       background-color: var(--bg-light);
       color: var(--text-dark);
       overflow-x: hidden;
@@ -87,7 +91,7 @@ $specialists = [
     }
 
     .sidebar .logo-img {
-      max-width: 100px;
+      max-width: 125px;
     }
 
     .sidebar .nav-link {
@@ -116,17 +120,24 @@ $specialists = [
       color: #ffffff;
     }
 
+    .sidebar .nav-link svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
     /* Main Content Area */
     .main-wrapper {
       margin-left: 250px;
       padding: 2rem 3rem;
       width: calc(100% - 250px);
       min-height: 100vh;
+      background-color: var(--bg-light);
     }
 
     /* Header */
     .page-header {
-      margin-bottom: 2rem;
+      margin-bottom: 2.5rem;
     }
 
     .page-header h1 {
@@ -141,13 +152,14 @@ $specialists = [
     }
 
     .page-header .date-time {
-      color: var(--text-muted);
-      font-size: 1rem;
-      margin-bottom: 2rem;
+      color: var(--text-dark);
+      font-size: 1.125rem;
+      font-weight: 400;
+      margin-bottom: 3rem;
     }
 
     .section-heading {
-      font-size: 2rem;
+      font-size: 2.5rem;
       font-weight: 700;
       color: var(--text-dark);
       margin-bottom: 0.5rem;
@@ -163,95 +175,152 @@ $specialists = [
       margin-bottom: 2rem;
     }
 
-    /* Specialist Cards */
+    /* Specialist Selection View */
+    .specialist-selection-view {
+      display: block;
+      animation: fadeIn 0.5s ease-in;
+    }
+
+    .specialist-selection-view.hidden {
+      display: none;
+    }
+
+    /* Booking View (Calendar + Timeslots) */
+    .booking-view {
+      display: none;
+      animation: fadeIn 0.5s ease-in;
+    }
+
+    .booking-view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Specialist Cards - Full width stacked layout */
     .specialist-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+      display: flex;
+      flex-direction: column;
       gap: 1.5rem;
-      margin-bottom: 3rem;
+      margin-bottom: 2rem;
     }
 
     .specialist-card {
       background: var(--card-bg);
-      border: 2px solid var(--border-color);
+      border: 1px solid var(--border-color);
       border-radius: 12px;
-      padding: 1.5rem;
+      padding: 2rem;
       cursor: pointer;
-      transition: all 0.3s ease;
+      transition: all 0.2s ease;
       position: relative;
+      display: flex;
+      flex-direction: column;
     }
 
     .specialist-card:hover {
-      border-color: var(--primary-teal);
-      box-shadow: 0 4px 12px rgba(90, 208, 190, 0.15);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
     }
 
-    .specialist-card.selected {
-      border-color: var(--primary-teal);
-      background: rgba(90, 208, 190, 0.02);
+    .specialist-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 1.5rem;
+    }
+
+    .specialist-info-wrapper {
+      display: flex;
+      gap: 1.5rem;
+      align-items: flex-start;
+    }
+
+    .specialist-profile-pic {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--border-color);
+      flex-shrink: 0;
+    }
+
+    .specialist-info {
+      flex: 1;
     }
 
     .specialist-badge {
       display: inline-block;
-      padding: 0.35rem 0.75rem;
-      border-radius: 6px;
-      font-size: 0.75rem;
+      padding: 0;
+      font-size: 0.875rem;
       font-weight: 600;
       margin-bottom: 1rem;
-      text-transform: uppercase;
+      color: var(--primary-teal);
     }
 
     .badge-psychologist {
-      background: rgba(90, 208, 190, 0.1);
       color: var(--primary-teal);
     }
 
     .badge-psychiatrist {
-      background: rgba(124, 58, 237, 0.1);
-      color: #7c3aed;
+      color: #ef4444;
     }
 
     .specialist-name {
       font-size: 1.25rem;
-      font-weight: 700;
+      font-weight: 600;
       color: var(--text-dark);
-      margin-bottom: 0.5rem;
+      margin-bottom: 0.25rem;
       display: flex;
       align-items: center;
       gap: 0.5rem;
     }
 
-    .specialist-name svg {
-      color: var(--primary-teal);
-      flex-shrink: 0;
+    .specialist-name .verified-icon {
+      color: #10b981;
+      font-size: 1rem;
     }
 
     .specialist-role {
       color: var(--text-muted);
-      font-size: 0.9rem;
-      margin-bottom: 1.25rem;
+      font-size: 0.875rem;
+      margin-bottom: 0;
     }
 
-    .specialist-next {
-      color: var(--text-dark);
-      font-size: 0.85rem;
-      margin-bottom: 0.25rem;
+    .specialist-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
 
-    .specialist-time {
+    .specialist-next-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.125rem;
+    }
+
+    .specialist-next-label {
+      font-size: 0.875rem;
       color: var(--text-muted);
-      font-size: 0.85rem;
+      font-weight: 400;
+    }
+
+    .specialist-next-time {
+      font-size: 0.875rem;
+      color: var(--text-dark);
+      font-weight: 400;
     }
 
     .specialist-status {
       position: absolute;
-      top: 1.5rem;
-      right: 1.5rem;
+      top: 2rem;
+      right: 2rem;
       display: flex;
       align-items: center;
       gap: 0.4rem;
-      font-size: 0.8rem;
-      font-weight: 600;
+      font-size: 0.8125rem;
+      font-weight: 500;
     }
 
     .status-available {
@@ -260,39 +329,84 @@ $specialists = [
 
     .status-available::before {
       content: '●';
-      font-size: 1rem;
+      font-size: 0.75rem;
     }
 
     .status-unavailable {
-      color: #ef5350;
+      color: #ef4444;
     }
 
     .status-unavailable::before {
       content: '●';
-      font-size: 1rem;
-    }
-
-    .specialist-action {
-      margin-top: 1.25rem;
-      padding-top: 1.25rem;
-      border-top: 1px solid var(--border-color);
+      font-size: 0.75rem;
     }
 
     .btn-book-specialist {
-      background: var(--primary-teal);
+      background: var(--primary-teal-dark);
       color: white;
       border: none;
-      padding: 0.75rem 1.5rem;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      font-weight: 600;
+      padding: 0.625rem 1.25rem;
+      border-radius: 6px;
+      font-size: 0.875rem;
+      font-weight: 500;
       cursor: pointer;
       transition: all 0.2s ease;
-      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
     }
 
     .btn-book-specialist:hover {
-      background: var(--primary-teal-dark);
+      background: #138f7d;
+    }
+
+    /* Back Button */
+    .back-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--text-muted);
+      background: transparent;
+      border: 1px solid var(--border-color);
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-bottom: 2rem;
+    }
+
+    .back-button:hover {
+      background: var(--bg-light);
+      border-color: var(--primary-teal);
+      color: var(--primary-teal);
+    }
+
+    /* Selected Specialist Info Bar */
+    .selected-specialist-bar {
+      background: linear-gradient(135deg, rgba(90, 208, 190, 0.1), rgba(90, 208, 190, 0.05));
+      border: 1px solid var(--primary-teal);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .selected-specialist-info h5 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-bottom: 0.25rem;
+    }
+
+    .selected-specialist-info p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin: 0;
     }
 
     /* Calendar Section */
@@ -308,6 +422,7 @@ $specialists = [
       border: 1px solid var(--border-color);
       border-radius: 12px;
       padding: 1.5rem;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
     }
 
     .calendar-header {
@@ -400,6 +515,7 @@ $specialists = [
       padding: 1.5rem;
       max-height: 600px;
       overflow-y: auto;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
     }
 
     .day-timeslots {
@@ -474,6 +590,7 @@ $specialists = [
       background: var(--text-muted);
       cursor: not-allowed;
       box-shadow: none;
+      transform: none;
     }
 
     /* Alert */
@@ -493,6 +610,11 @@ $specialists = [
       .booking-section {
         grid-template-columns: 1fr;
       }
+      
+      .specialist-grid {
+        grid-template-columns: 1fr;
+        max-width: 600px;
+      }
     }
 
     @media (max-width: 768px) {
@@ -506,16 +628,16 @@ $specialists = [
         padding: 1.5rem;
       }
 
-      .specialist-grid {
-        grid-template-columns: 1fr;
-      }
-
       .page-header h1 {
         font-size: 1.75rem;
       }
 
       .section-heading {
         font-size: 1.5rem;
+      }
+      
+      .specialist-grid {
+        grid-template-columns: 1fr;
       }
     }
   </style>
@@ -525,7 +647,7 @@ $specialists = [
   <!-- Sidebar -->
   <div class="sidebar">
     <div class="logo-wrapper">
-      <img src="images/MindCare.png" alt="MindCare Logo" class="logo-img" />
+      <img src="images/Mindcare.png" alt="MindCare Logo" class="logo-img" />
     </div>
 
     <nav class="nav flex-column" style="flex: 1;">
@@ -579,93 +701,123 @@ $specialists = [
       </div>
     <?php endif; ?>
 
-    <!-- Section Heading -->
-    <h2 class="section-heading">Book an <span class="highlight">Appointment</span></h2>
-    <p class="section-subtext">Please choose your preferred specialist below:</p>
+    <!-- VIEW 1: Specialist Selection -->
+    <div class="specialist-selection-view" id="specialistView">
+      <!-- Section Heading -->
+      <h2 class="section-heading">Book an <span class="highlight">Appointment</span></h2>
+      <p class="section-subtext">Please choose your preferred specialist below:</p>
 
-    <!-- Specialist Selection -->
-    <div class="specialist-grid">
-      <?php foreach ($specialists as $id => $specialist): ?>
-        <?php
-          // Get next available appointment
-          $days = array_keys($specialist['availability']);
-          $nextDay = $days[0] ?? 'N/A';
-          $nextTime = $specialist['availability'][$nextDay][0] ?? 'N/A';
-          
-          // Determine if available
-          $isAvailable = !empty($specialist['availability']);
-        ?>
-        <div class="specialist-card" data-specialist="<?= $id ?>" onclick="selectSpecialist(<?= $id ?>)">
-          <div class="specialist-status <?= $isAvailable ? 'status-available' : 'status-unavailable' ?>">
-            <?= $isAvailable ? 'Available' : 'Unavailable' ?>
+      <!-- Specialist Cards Grid -->
+      <div class="specialist-grid">
+        <?php foreach ($specialists as $id => $specialist): ?>
+          <?php
+            // Get next available appointment
+            $days = array_keys($specialist['availability']);
+            $nextDay = $days[0] ?? 'N/A';
+            $nextTime = $specialist['availability'][$nextDay][0] ?? 'N/A';
+            
+            // Determine if available
+            $isAvailable = !empty($specialist['availability']);
+            
+            // Default profile picture if not set
+            $profilePic = $specialist['profile_pic'] ?? 'images/default-doctor.jpg';
+          ?>
+          <div class="specialist-card" onclick="selectSpecialist(<?= $id ?>)">
+            <div class="specialist-status <?= $isAvailable ? 'status-available' : 'status-unavailable' ?>">
+              <?= $isAvailable ? 'Available' : 'Unavailable' ?>
+            </div>
+            
+            <div class="specialist-header">
+              <div class="specialist-info-wrapper">
+                <img src="<?= htmlspecialchars($profilePic) ?>" alt="<?= htmlspecialchars($specialist['name']) ?>" class="specialist-profile-pic" onerror="this.src='https://via.placeholder.com/80/5ad0be/ffffff?text=<?= substr($specialist['name'], 4, 1) ?>'">
+                
+                <div class="specialist-info">
+                  <div class="specialist-badge <?= strtolower($specialist['role']) === 'psychologist' ? 'badge-psychologist' : 'badge-psychiatrist' ?>">
+                    <?= $specialist['role'] ?>
+                  </div>
+                  
+                  <div class="specialist-name">
+                    <?= $specialist['name'] ?>
+                    <span class="verified-icon">●</span>
+                  </div>
+                  
+                  <div class="specialist-role"><?= $specialist['description'] ?></div>
+                </div>
+              </div>
+            </div>
+            
+            <div class="specialist-content">
+              <div class="specialist-next-info">
+                <span class="specialist-next-label">Next available at</span>
+                <span class="specialist-next-time"><?= $nextTime ?> - <?= date('d', strtotime('next ' . $nextDay)) ?> Oct, <?= substr($nextDay, 0, 3) ?></span>
+              </div>
+              
+              <button class="btn-book-specialist" onclick="event.stopPropagation(); selectSpecialist(<?= $id ?>)">
+                📅 Book Appointment
+              </button>
+            </div>
           </div>
-          
-          <div class="specialist-badge <?= strtolower($specialist['role']) === 'psychologist' ? 'badge-psychologist' : 'badge-psychiatrist' ?>">
-            <?= $specialist['role'] ?>
-          </div>
-          
-          <div class="specialist-name">
-            <?= $specialist['name'] ?>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-              <polyline points="22 4 12 14.01 9 11.01"></polyline>
-            </svg>
-          </div>
-          
-          <div class="specialist-role">Registered <?= $specialist['role'] === 'Psychiatrist' ? 'and Certified Psychiatrist' : $specialist['role'] ?></div>
-          
-          <div class="specialist-next">Next available at</div>
-          <div class="specialist-time"><?= $nextTime ?> - <?= date('d', strtotime('next ' . $nextDay)) ?> Oct, <?= substr($nextDay, 0, 3) ?></div>
-          
-          <div class="specialist-action">
-            <button class="btn-book-specialist" onclick="event.stopPropagation(); selectSpecialist(<?= $id ?>)">
-              📅 Book Appointment
-            </button>
-          </div>
-        </div>
-      <?php endforeach; ?>
-    </div>
-
-    <!-- Booking Section (Calendar + Time Slots) -->
-    <div class="booking-section" id="bookingSection" style="display: none;">
-      <!-- Calendar -->
-      <div class="calendar-wrapper">
-        <div class="calendar-header">
-          <div class="calendar-month" id="calendarMonth">October 2025</div>
-          <div class="calendar-nav">
-            <button onclick="previousMonth()">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <polyline points="15 18 9 12 15 6"></polyline>
-              </svg>
-            </button>
-            <button onclick="nextMonth()">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <polyline points="9 18 15 12 9 6"></polyline>
-              </svg>
-            </button>
-          </div>
-        </div>
-        <div class="calendar-grid">
-          <div class="calendar-day-header">Sun</div>
-          <div class="calendar-day-header">Mon</div>
-          <div class="calendar-day-header">Tue</div>
-          <div class="calendar-day-header">Wed</div>
-          <div class="calendar-day-header">Thu</div>
-          <div class="calendar-day-header">Fri</div>
-          <div class="calendar-day-header">Sat</div>
-        </div>
-        <div class="calendar-grid" id="calendarDays"></div>
-      </div>
-
-      <!-- Time Slots -->
-      <div class="timeslots-wrapper" id="timeslotsWrapper">
-        <p style="color: var(--text-muted); text-align: center;">Select a date to view available times</p>
+        <?php endforeach; ?>
       </div>
     </div>
 
-    <!-- Submit Button -->
-    <div class="submit-wrapper" id="submitWrapper" style="display: none;">
-      <button class="btn-book" id="bookBtn" onclick="bookAppointment()" disabled>Book an Appointment</button>
+    <!-- VIEW 2: Booking Section (Calendar + Time Slots) -->
+    <div class="booking-view" id="bookingView">
+      <!-- Back Button -->
+      <button class="back-button" onclick="goBackToSpecialists()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+        Back to Specialists
+      </button>
+
+      <!-- Selected Specialist Info Bar -->
+      <div class="selected-specialist-bar">
+        <div class="selected-specialist-info">
+          <h5 id="selectedSpecialistName">Dr. Santos</h5>
+          <p id="selectedSpecialistRole">Psychologist</p>
+        </div>
+      </div>
+
+      <!-- Booking Section (Calendar + Time Slots) -->
+      <div class="booking-section">
+        <!-- Calendar -->
+        <div class="calendar-wrapper">
+          <div class="calendar-header">
+            <div class="calendar-month" id="calendarMonth">October 2025</div>
+            <div class="calendar-nav">
+              <button onclick="previousMonth()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+              </button>
+              <button onclick="nextMonth()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div class="calendar-grid">
+            <div class="calendar-day-header">Sun</div>
+            <div class="calendar-day-header">Mon</div>
+            <div class="calendar-day-header">Tue</div>
+            <div class="calendar-day-header">Wed</div>
+            <div class="calendar-day-header">Thu</div>
+            <div class="calendar-day-header">Fri</div>
+            <div class="calendar-day-header">Sat</div>
+          </div>
+          <div class="calendar-grid" id="calendarDays"></div>
+        </div>
+
+        <!-- Time Slots -->
+        <div class="timeslots-wrapper" id="timeslotsWrapper">
+          <p style="color: var(--text-muted); text-align: center;">Select a date to view available times</p>
+        </div>
+      </div>
+
+      <!-- Submit Button -->
+      <div class="submit-wrapper">
+        <button class="btn-book" id="bookBtn" onclick="bookAppointment()" disabled>Book an Appointment</button>
+      </div>
     </div>
 
   </div>
@@ -682,13 +834,35 @@ $specialists = [
 
     function selectSpecialist(id) {
       selectedSpecialist = id;
-      document.querySelectorAll('.specialist-card').forEach(card => {
-        card.classList.remove('selected');
-      });
-      document.querySelector(`[data-specialist="${id}"]`).classList.add('selected');
-      document.getElementById('bookingSection').style.display = 'grid';
+      const specialist = specialists[id];
+      
+      // Update selected specialist info
+      document.getElementById('selectedSpecialistName').textContent = specialist.name;
+      document.getElementById('selectedSpecialistRole').textContent = specialist.description;
+      
+      // Hide specialist view and show booking view
+      document.getElementById('specialistView').classList.add('hidden');
+      document.getElementById('bookingView').classList.add('active');
+      
+      // Generate calendar
       generateCalendar();
+      
+      // Scroll to top
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goBackToSpecialists() {
+      // Hide booking view and show specialist view
+      document.getElementById('bookingView').classList.remove('active');
+      document.getElementById('specialistView').classList.remove('hidden');
+      
+      // Reset selections
+      selectedDate = null;
+      selectedTime = null;
       updateBookButton();
+      
+      // Scroll to top
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function generateCalendar() {
@@ -767,11 +941,9 @@ $specialists = [
 
     function updateBookButton() {
       const btn = document.getElementById('bookBtn');
-      const wrapper = document.getElementById('submitWrapper');
       
       if (selectedSpecialist && selectedDate && selectedTime) {
         btn.disabled = false;
-        wrapper.style.display = 'block';
       } else {
         btn.disabled = true;
       }
