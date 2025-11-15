@@ -40,6 +40,17 @@ $initials = strtoupper(substr($user_name, 0, 1) . (strpos($user_name, ' ') !== f
       background-color: var(--bg-light);
       color: var(--text-dark);
       overflow-x: hidden;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    /* Dark Mode Variables - these override the light mode colors when dark mode is active */
+    body.dark-mode {
+      --bg-light: #1a1a1a;
+      --sidebar-bg: #2a2a2a;
+      --card-bg: #2a2a2a;
+      --text-dark: #f1f1f1;
+      --text-muted: #b0b0b0;
+      --border-color: #3a3a3a;
     }
 
     /* Sidebar */
@@ -55,6 +66,7 @@ $initials = strtoupper(substr($user_name, 0, 1) . (strpos($user_name, ' ') !== f
       z-index: 1000;
       display: flex;
       flex-direction: column;
+      transition: background-color 0.3s ease, border-color 0.3s ease;
     }
 
     .sidebar .logo-wrapper {
@@ -67,7 +79,7 @@ $initials = strtoupper(substr($user_name, 0, 1) . (strpos($user_name, ' ') !== f
     }
 
     .sidebar .nav-link {
-      color: #2b2f38;
+      color: var(--text-dark);
       padding: 0.65rem 1rem;
       border-radius: 8px;
       margin-bottom: 0.5rem;
@@ -90,6 +102,38 @@ $initials = strtoupper(substr($user_name, 0, 1) . (strpos($user_name, ' ') !== f
     .sidebar .nav-link.active {
       background-color: #5ad0be;
       color: #ffffff;
+    }
+
+    /* Dark Mode Toggle Button - positioned above the logout button */
+    .theme-toggle {
+      margin-top: auto;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .theme-toggle button {
+      width: 100%;
+      padding: 0.65rem 1rem;
+      background: transparent;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      color: var(--text-dark);
+      font-size: 0.625rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      transition: all 0.3s ease;
+    }
+
+    .theme-toggle button:hover {
+      background-color: rgba(90, 208, 190, 0.1);
+      border-color: var(--primary-teal);
+      color: var(--primary-teal);
     }
 
     /* Main Content Area */
@@ -152,6 +196,11 @@ $initials = strtoupper(substr($user_name, 0, 1) . (strpos($user_name, ' ') !== f
       color: var(--primary-teal-dark);
     }
 
+    body.dark-mode .alert-success {
+      background-color: rgba(90, 208, 190, 0.2);
+      color: var(--primary-teal);
+    }
+
     /* Profile Card */
     .profile-card {
       background: var(--card-bg);
@@ -160,6 +209,11 @@ $initials = strtoupper(substr($user_name, 0, 1) . (strpos($user_name, ' ') !== f
       padding: 2rem;
       margin-bottom: 2rem;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+
+    body.dark-mode .profile-card {
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
     }
 
     .profile-header {
@@ -247,6 +301,11 @@ $initials = strtoupper(substr($user_name, 0, 1) . (strpos($user_name, ' ') !== f
       border-radius: 12px;
       padding: 1.5rem;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+
+    body.dark-mode .info-section {
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
     }
 
     .section-title {
@@ -301,6 +360,11 @@ $initials = strtoupper(substr($user_name, 0, 1) . (strpos($user_name, ' ') !== f
       border-radius: 12px;
       padding: 1.5rem;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+
+    body.dark-mode .appointment-card {
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
     }
 
     .appointment-label {
@@ -395,8 +459,16 @@ $initials = strtoupper(substr($user_name, 0, 1) . (strpos($user_name, ' ') !== f
       </a>
     </nav>
 
-    <!-- Logout Button at Bottom -->
-    <a href="logout.php" class="nav-link" style="margin-top: auto; color: #ef5350; border-top: 1px solid var(--border-color); padding-top: 1rem;">
+    <!-- Dark Mode Toggle Button -->
+    <div class="theme-toggle">
+      <button id="themeToggle">
+        <span id="themeIcon">🌞</span>
+        <span id="themeLabel">Light Mode</span>
+      </button>
+    </div>
+
+    <!-- Logout Button -->
+    <a href="logout.php" class="nav-link" style="margin-top: 1rem; color: #ef5350; border-top: 1px solid var(--border-color); padding-top: 1rem;">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
       LOGOUT
     </a>
@@ -527,5 +599,51 @@ $initials = strtoupper(substr($user_name, 0, 1) . (strpos($user_name, ' ') !== f
 
   <!-- Scripts -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Dark mode toggle functionality
+    // This script handles switching between light and dark themes
+    
+    // Get references to the toggle button and its components
+    const toggleBtn = document.getElementById('themeToggle'); // The button element
+    const icon = document.getElementById('themeIcon'); // The emoji icon (sun/moon)
+    const label = document.getElementById('themeLabel'); // The text label
+
+    // Check if user has previously saved a theme preference in browser storage
+    // localStorage.getItem() retrieves the saved value
+    // If 'dark-mode' is 'true', then user prefers dark mode
+    const prefersDark = localStorage.getItem('dark-mode') === 'true';
+    
+    // If user prefers dark mode, apply it when page loads
+    if (prefersDark) {
+      document.body.classList.add('dark-mode'); // Add the 'dark-mode' class to body
+      icon.textContent = '🌙'; // Change icon to moon
+      label.textContent = 'Dark Mode'; // Update label text
+    }
+
+    // Add click event listener to toggle button
+    toggleBtn.addEventListener('click', () => {
+      // Toggle (add if not present, remove if present) the 'dark-mode' class on body element
+      document.body.classList.toggle('dark-mode');
+      
+      // Check if dark mode is currently active after the toggle
+      const isDark = document.body.classList.contains('dark-mode');
+      
+      // Save the user's preference to browser's localStorage
+      // This persists across page refreshes and browser sessions
+      localStorage.setItem('dark-mode', isDark);
+      
+      // Animate the icon with a rotation effect
+      icon.style.transform = 'rotate(360deg)'; // Rotate 360 degrees
+      setTimeout(() => icon.style.transform = 'rotate(0deg)', 500); // Reset after 500ms
+      
+      // Update the icon and label based on current theme
+      // If dark mode: show moon icon, else show sun icon
+      icon.textContent = isDark ? '🌙' : '🌞';
+      label.textContent = isDark ? 'Dark Mode' : 'Light Mode';
+    });
+
+    // Add smooth transition effect for the icon rotation animation
+    icon.style.transition = 'transform 0.5s ease';
+  </script>
 </body>
 </html>

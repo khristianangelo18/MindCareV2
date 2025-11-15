@@ -33,6 +33,17 @@ $user_name = $_SESSION['user']['fullname'] ?? 'User';
       background-color: var(--bg-light);
       color: var(--text-dark);
       overflow-x: hidden;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    /* Dark Mode Variables - these colors are used when dark mode is active */
+    body.dark-mode {
+      --bg-light: #1a1a1a;
+      --sidebar-bg: #2a2a2a;
+      --card-bg: #2a2a2a;
+      --text-dark: #f1f1f1;
+      --text-muted: #b0b0b0;
+      --border-color: #3a3a3a;
     }
 
     /* Sidebar */
@@ -48,6 +59,7 @@ $user_name = $_SESSION['user']['fullname'] ?? 'User';
       z-index: 1000;
       display: flex;
       flex-direction: column;
+      transition: background-color 0.3s ease, border-color 0.3s ease;
     }
 
     .sidebar .logo-wrapper {
@@ -60,7 +72,7 @@ $user_name = $_SESSION['user']['fullname'] ?? 'User';
     }
 
     .sidebar .nav-link {
-      color: #2b2f38;
+      color: var(--text-dark);
       padding: 0.65rem 1rem;
       border-radius: 8px;
       margin-bottom: 0.5rem;
@@ -83,6 +95,38 @@ $user_name = $_SESSION['user']['fullname'] ?? 'User';
     .sidebar .nav-link.active {
       background-color: #5ad0be;
       color: #ffffff;
+    }
+
+    /* Dark Mode Toggle Button */
+    .theme-toggle {
+      margin-top: auto;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .theme-toggle button {
+      width: 100%;
+      padding: 0.65rem 1rem;
+      background: transparent;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      color: var(--text-dark);
+      font-size: 0.625rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      transition: all 0.3s ease;
+    }
+
+    .theme-toggle button:hover {
+      background-color: rgba(90, 208, 190, 0.1);
+      border-color: var(--primary-teal);
+      color: var(--primary-teal);
     }
 
     /* Main Content Area */
@@ -128,6 +172,11 @@ $user_name = $_SESSION['user']['fullname'] ?? 'User';
       padding: 2rem;
       margin-bottom: 2rem;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+
+    body.dark-mode .faq-container {
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
     }
 
     .section-title {
@@ -154,6 +203,10 @@ $user_name = $_SESSION['user']['fullname'] ?? 'User';
 
     .faq-item:hover {
       box-shadow: 0 2px 8px rgba(90, 208, 190, 0.1);
+    }
+
+    body.dark-mode .faq-item:hover {
+      box-shadow: 0 2px 8px rgba(90, 208, 190, 0.2);
     }
 
     .faq-question {
@@ -300,8 +353,16 @@ $user_name = $_SESSION['user']['fullname'] ?? 'User';
       </a>
     </nav>
 
-    <!-- Logout Button at Bottom -->
-    <a href="logout.php" class="nav-link" style="margin-top: auto; color: #ef5350; border-top: 1px solid var(--border-color); padding-top: 1rem;">
+    <!-- Dark Mode Toggle Button -->
+    <div class="theme-toggle">
+      <button id="themeToggle">
+        <span id="themeIcon">🌞</span>
+        <span id="themeLabel">Light Mode</span>
+      </button>
+    </div>
+
+    <!-- Logout Button -->
+    <a href="logout.php" class="nav-link" style="margin-top: 1rem; color: #ef5350; border-top: 1px solid var(--border-color); padding-top: 1rem;">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
       LOGOUT
     </a>
@@ -406,30 +467,68 @@ $user_name = $_SESSION['user']['fullname'] ?? 'User';
   <!-- Scripts -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
   <script>
+    // FAQ Toggle Function - expands/collapses FAQ answers
     function toggleFaq(button) {
+      // Get the answer element that comes right after the button
       const answer = button.nextElementSibling;
+      // Check if this FAQ is currently active/open
       const isActive = button.classList.contains('active');
       
-      // Close all other FAQs
+      // Close all other FAQs first (accordion behavior - only one open at a time)
       document.querySelectorAll('.faq-question').forEach(q => {
-        q.classList.remove('active');
-        q.nextElementSibling.classList.remove('show');
+        q.classList.remove('active'); // Remove active styling
+        q.nextElementSibling.classList.remove('show'); // Hide the answer
       });
       
-      // Toggle current FAQ
+      // If the clicked FAQ wasn't already open, open it
       if (!isActive) {
-        button.classList.add('active');
-        answer.classList.add('show');
+        button.classList.add('active'); // Add active styling (changes icon from + to -)
+        answer.classList.add('show'); // Show the answer with animation
       }
     }
 
-    // Open first FAQ by default
+    // Open first FAQ by default when page loads
     document.addEventListener('DOMContentLoaded', function() {
       const firstQuestion = document.querySelector('.faq-question');
       if (firstQuestion) {
         toggleFaq(firstQuestion);
       }
     });
+
+    // Dark Mode Toggle Functionality
+    const toggleBtn = document.getElementById('themeToggle');
+    const icon = document.getElementById('themeIcon');
+    const label = document.getElementById('themeLabel');
+
+    // Check for saved theme preference in browser's localStorage
+    const prefersDark = localStorage.getItem('dark-mode') === 'true';
+    
+    // Apply dark mode if it was previously enabled
+    if (prefersDark) {
+      document.body.classList.add('dark-mode');
+      icon.textContent = '🌙';
+      label.textContent = 'Dark Mode';
+    }
+
+    // Toggle dark mode when button is clicked
+    toggleBtn.addEventListener('click', () => {
+      document.body.classList.toggle('dark-mode');
+      const isDark = document.body.classList.contains('dark-mode');
+      
+      // Save preference to localStorage so it persists across page visits
+      localStorage.setItem('dark-mode', isDark);
+      
+      // Animate the icon with a rotation effect
+      icon.style.transform = 'rotate(360deg)';
+      setTimeout(() => icon.style.transform = 'rotate(0deg)', 500);
+      
+      // Update icon and label based on current theme
+      icon.textContent = isDark ? '🌙' : '🌞';
+      label.textContent = isDark ? 'Dark Mode' : 'Light Mode';
+    });
+
+    // Add smooth transition for icon rotation
+    icon.style.transition = 'transform 0.5s ease';
   </script>
 </body>
 </html>

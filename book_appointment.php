@@ -4,9 +4,19 @@ include 'supabase.php';
 
 $user_name = $_SESSION['user']['fullname'] ?? 'User';
 
-// Get current date/time for greeting
-$hour = date('H');
-$greeting = $hour < 12 ? 'Good Morning' : ($hour < 18 ? 'Good Afternoon' : 'Good Evening');
+// FIXED: Get current date/time for greeting - using same logic as dashboard
+date_default_timezone_set('Asia/Manila');
+$hour = (int)date('G'); // Get hour in 24-hour format
+
+// FIXED: Same greeting logic as dashboard.php
+if ($hour >= 5 && $hour < 12) {
+  $greeting = 'Good Morning';
+} elseif ($hour >= 12 && $hour < 18) {
+  $greeting = 'Good Afternoon';
+} else {
+  $greeting = 'Good Evening';
+}
+
 $current_date = date('l, F j, Y, g:i A');
 
 $specialists = [
@@ -57,7 +67,7 @@ $specialists = [
       --primary-teal-dark: #17a08d;
       --text-dark: #2b2f38;
       --text-muted: #6b7280;
-      --bg-light: #ffffff;
+      --bg-light: #f8f9fa;
       --sidebar-bg: #f5f6f7;
       --card-bg: #f9fafb;
       --border-color: #e5e7eb;
@@ -68,6 +78,17 @@ $specialists = [
       background-color: var(--bg-light);
       color: var(--text-dark);
       overflow-x: hidden;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    /* Dark Mode Variables */
+    body.dark-mode {
+      --bg-light: #1a1a1a;
+      --sidebar-bg: #2a2a2a;
+      --card-bg: #2d2d2d;
+      --text-dark: #f1f1f1;
+      --text-muted: #b0b0b0;
+      --border-color: #3a3a3a;
     }
 
     /* Sidebar */
@@ -83,6 +104,7 @@ $specialists = [
       z-index: 1000;
       display: flex;
       flex-direction: column;
+      transition: background-color 0.3s ease;
     }
 
     .sidebar .logo-wrapper {
@@ -95,7 +117,7 @@ $specialists = [
     }
 
     .sidebar .nav-link {
-      color: #2b2f38;
+      color: var(--text-dark);
       padding: 0.65rem 1rem;
       border-radius: 8px;
       margin-bottom: 0.5rem;
@@ -126,25 +148,59 @@ $specialists = [
       flex-shrink: 0;
     }
 
+    /* Dark Mode Toggle Button */
+    .theme-toggle {
+      margin-top: auto;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .theme-toggle button {
+      width: 100%;
+      padding: 0.65rem 1rem;
+      background: transparent;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      color: var(--text-dark);
+      font-size: 0.625rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      transition: all 0.3s ease;
+    }
+
+    .theme-toggle button:hover {
+      background-color: rgba(90, 208, 190, 0.1);
+      border-color: var(--primary-teal);
+      color: var(--primary-teal);
+    }
+
     /* Main Content Area */
     .main-wrapper {
       margin-left: 250px;
-      padding: 2rem 3rem;
+      padding: 2rem; /* FIXED: Changed from 2rem 3rem to match dashboard */
       width: calc(100% - 250px);
       min-height: 100vh;
       background-color: var(--bg-light);
     }
 
-    /* Header */
+    /* FIXED: Header - Exact same styles as dashboard.php */
     .page-header {
-      margin-bottom: 2.5rem;
+      margin-bottom: 2rem;
+      margin-top: 0; /* FIXED: Ensure no top margin like dashboard */
     }
 
     .page-header h1 {
-      font-size: 2.5rem;
+      font-size: 2rem;
       font-weight: 700;
       color: var(--text-dark);
-      margin-bottom: 0.5rem;
+      margin-bottom: 0.25rem; /* FIXED: Changed from 0.5rem to match dashboard */
+      transition: color 0.3s ease;
     }
 
     .page-header h1 .user-name {
@@ -152,10 +208,9 @@ $specialists = [
     }
 
     .page-header .date-time {
-      color: var(--text-dark);
-      font-size: 1.125rem;
-      font-weight: 400;
-      margin-bottom: 3rem;
+      color: var(--text-muted); /* FIXED: Changed to match dashboard */
+      font-size: 0.95rem; /* FIXED: Changed from 1.125rem to match dashboard */
+      transition: color 0.3s ease;
     }
 
     .section-heading {
@@ -163,6 +218,7 @@ $specialists = [
       font-weight: 700;
       color: var(--text-dark);
       margin-bottom: 0.5rem;
+      transition: color 0.3s ease;
     }
 
     .section-heading .highlight {
@@ -173,6 +229,7 @@ $specialists = [
       color: var(--text-dark);
       font-size: 1rem;
       margin-bottom: 2rem;
+      transition: color 0.3s ease;
     }
 
     /* Specialist Selection View */
@@ -214,14 +271,22 @@ $specialists = [
       border-radius: 12px;
       padding: 2rem;
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: all 0.3s ease;
       position: relative;
       display: flex;
       flex-direction: column;
     }
 
+    body.dark-mode .specialist-card {
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+
     .specialist-card:hover {
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    body.dark-mode .specialist-card:hover {
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
     }
 
     .specialist-header {
@@ -264,7 +329,7 @@ $specialists = [
     }
 
     .badge-psychiatrist {
-      color: #ef4444;
+      color: #ff6da2;
     }
 
     .specialist-name {
@@ -677,8 +742,16 @@ $specialists = [
       </a>
     </nav>
 
+    <!-- Dark Mode Toggle -->
+    <div class="theme-toggle">
+      <button id="themeToggle">
+        <span id="themeIcon">🌞</span>
+        <span id="themeLabel">Light Mode</span>
+      </button>
+    </div>
+
     <!-- Logout Button at Bottom -->
-    <a href="logout.php" class="nav-link" style="margin-top: auto; color: #ef5350; border-top: 1px solid var(--border-color); padding-top: 1rem;">
+    <a href="logout.php" class="nav-link" style="margin-top: 1rem; color: #ef5350; border-top: 1px solid var(--border-color); padding-top: 1rem;">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
       LOGOUT
     </a>
@@ -687,7 +760,7 @@ $specialists = [
   <!-- Main Content -->
   <div class="main-wrapper">
     
-    <!-- Header -->
+    <!-- FIXED: Header with consistent styles -->
     <div class="page-header">
       <h1><?= $greeting ?>, <span class="user-name"><?= htmlspecialchars($user_name) ?></span>!</h1>
       <p class="date-time">Today is <?= $current_date ?></p>
@@ -990,6 +1063,37 @@ $specialists = [
       }
       generateCalendar();
     }
+
+    // Dark mode toggle
+    const toggleBtn = document.getElementById('themeToggle');
+    const icon = document.getElementById('themeIcon');
+    const label = document.getElementById('themeLabel');
+
+    // Check for saved theme preference
+    const prefersDark = localStorage.getItem('dark-mode') === 'true';
+    if (prefersDark) {
+      document.body.classList.add('dark-mode');
+      icon.textContent = '🌙';
+      label.textContent = 'Dark Mode';
+    }
+
+    // Toggle theme
+    toggleBtn.addEventListener('click', () => {
+      document.body.classList.toggle('dark-mode');
+      const isDark = document.body.classList.contains('dark-mode');
+      localStorage.setItem('dark-mode', isDark);
+      
+      // Animate icon
+      icon.style.transform = 'rotate(360deg)';
+      setTimeout(() => icon.style.transform = 'rotate(0deg)', 500);
+      
+      // Update icon and label
+      icon.textContent = isDark ? '🌙' : '🌞';
+      label.textContent = isDark ? 'Dark Mode' : 'Light Mode';
+    });
+
+    // Smooth transition for icon
+    icon.style.transition = 'transform 0.5s ease';
   </script>
 </body>
 </html>

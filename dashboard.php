@@ -91,7 +91,7 @@ $recommendations = [
       --primary-teal-dark: #1aa592;
       --text-dark: #2b2f38;
       --text-muted: #7a828e;
-      --bg-light: #ffffff;
+      --bg-light: #f8f9fa;
       --sidebar-bg: #f5f6f7;
       --card-bg: #ffffff;
       --border-color: #e9edf5;
@@ -101,17 +101,17 @@ $recommendations = [
       background-color: var(--bg-light);
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
       color: var(--text-dark);
+      transition: background-color 0.3s ease, color 0.3s ease;
     }
 
+    /* Dark Mode Variables */
     body.dark-mode {
-      --bg-light: #2a2a2a;
-      --sidebar-bg: #1a1a1a;
-      --card-bg: #2a2a2a;
+      --bg-light: #1a1a1a;
+      --sidebar-bg: #2a2a2a;
+      --card-bg: #2d2d2d;
       --text-dark: #f1f1f1;
       --text-muted: #b0b0b0;
       --border-color: #3a3a3a;
-      background-color: var(--bg-light);
-      color: var(--text-dark);
     }
 
     /* Sidebar */
@@ -127,6 +127,7 @@ $recommendations = [
       z-index: 1000;
       display: flex;
       flex-direction: column;
+      transition: background-color 0.3s ease;
     }
 
     .sidebar .logo-wrapper {
@@ -139,7 +140,7 @@ $recommendations = [
     }
 
     .sidebar .nav-link {
-      color: #2b2f38;
+      color: var(--text-dark);
       padding: 0.65rem 1rem;
       border-radius: 8px;
       margin-bottom: 0.5rem;
@@ -164,18 +165,36 @@ $recommendations = [
       color: #ffffff;
     }
 
-    body.dark-mode .sidebar .nav-link {
-      color: #b0b0b0;
+    /* Dark Mode Toggle Button */
+    .theme-toggle {
+      margin-top: auto;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border-color);
     }
 
-    body.dark-mode .sidebar .nav-link:hover {
-      background-color: rgba(90, 208, 190, 0.15);
-      color: #5ad0be;
+    .theme-toggle button {
+      width: 100%;
+      padding: 0.65rem 1rem;
+      background: transparent;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      color: var(--text-dark);
+      font-size: 0.625rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      transition: all 0.3s ease;
     }
 
-    body.dark-mode .sidebar .nav-link.active {
-      background-color: #5ad0be;
-      color: #ffffff;
+    .theme-toggle button:hover {
+      background-color: rgba(90, 208, 190, 0.1);
+      border-color: var(--primary-teal);
+      color: var(--primary-teal);
     }
 
     /* Main Content */
@@ -183,9 +202,10 @@ $recommendations = [
       margin-left: 250px;
       padding: 2rem;
       min-height: 100vh;
+      transition: background-color 0.3s ease;
     }
 
-    /* Header Section - REDUCED TOP MARGIN */
+    /* Header Section */
     .dashboard-header {
       margin-bottom: 2rem;
       margin-top: 0;
@@ -196,6 +216,7 @@ $recommendations = [
       font-weight: 700;
       color: var(--text-dark);
       margin-bottom: 0.25rem;
+      transition: color 0.3s ease;
     }
 
     .dashboard-header h1 .user-name {
@@ -205,6 +226,7 @@ $recommendations = [
     .dashboard-header .date-time {
       color: var(--text-muted);
       font-size: 0.95rem;
+      transition: color 0.3s ease;
     }
 
     /* Cards */
@@ -218,8 +240,16 @@ $recommendations = [
       transition: all 0.3s ease;
     }
 
+    body.dark-mode .card {
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+
     .card:hover {
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    body.dark-mode .card:hover {
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
     }
 
     .card-header-section {
@@ -238,6 +268,7 @@ $recommendations = [
       letter-spacing: 0.5px;
       margin-bottom: 0.25rem;
       font-weight: 600;
+      transition: color 0.3s ease;
     }
 
     .card-value {
@@ -245,6 +276,7 @@ $recommendations = [
       font-weight: 700;
       color: var(--text-dark);
       margin-bottom: 0.5rem;
+      transition: color 0.3s ease;
     }
 
     .card-link {
@@ -261,7 +293,7 @@ $recommendations = [
       color: var(--primary-teal-dark);
     }
 
-    /* Tab Navigation - Toggle Style */
+    /* Tab Navigation */
     .tab-navigation {
       display: inline-flex;
       background-color: var(--sidebar-bg);
@@ -269,6 +301,7 @@ $recommendations = [
       padding: 4px;
       gap: 0;
       border: 1px solid var(--border-color);
+      transition: all 0.3s ease;
     }
 
     .tab-btn {
@@ -315,6 +348,7 @@ $recommendations = [
       font-size: 0.95rem;
       font-weight: 600;
       color: var(--text-dark);
+      transition: color 0.3s ease;
     }
 
     .appointment-meta {
@@ -322,6 +356,7 @@ $recommendations = [
       gap: 1rem;
       font-size: 0.85rem;
       color: var(--text-muted);
+      transition: color 0.3s ease;
     }
 
     .appointment-actions {
@@ -357,6 +392,22 @@ $recommendations = [
       color: #721c24;
     }
 
+    /* Dark mode status badges */
+    body.dark-mode .status-confirmed {
+      background-color: rgba(34, 139, 34, 0.2);
+      color: #90ee90;
+    }
+
+    body.dark-mode .status-pending {
+      background-color: rgba(255, 215, 0, 0.2);
+      color: #ffd700;
+    }
+
+    body.dark-mode .status-cancelled {
+      background-color: rgba(220, 53, 69, 0.2);
+      color: #ff6b6b;
+    }
+
     /* Recommendations List */
     .recommendation-list {
       list-style: none;
@@ -371,6 +422,23 @@ $recommendations = [
       margin-bottom: 0.5rem;
       color: var(--text-dark);
       font-size: 0.9rem;
+      transition: all 0.3s ease;
+    }
+
+    /* Ensure all headings and paragraphs adapt to dark mode */
+    h1, h2, h3, h4, h5, h6, p {
+      color: var(--text-dark);
+      transition: color 0.3s ease;
+    }
+
+    /* Text muted elements */
+    .text-muted {
+      color: var(--text-muted) !important;
+    }
+
+    /* Center aligned text */
+    .text-center {
+      text-align: center;
     }
 
     /* Filter Button */
@@ -391,6 +459,17 @@ $recommendations = [
     .filter-btn:hover {
       background-color: rgba(90, 208, 190, 0.1);
       border-color: var(--primary-teal);
+    }
+
+    /* Buttons */
+    .btn-primary {
+      background-color: var(--primary-teal);
+      border-color: var(--primary-teal);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-teal-dark);
+      border-color: var(--primary-teal-dark);
     }
 
     /* Responsive */
@@ -443,8 +522,16 @@ $recommendations = [
       </a>
     </nav>
 
+    <!-- Dark Mode Toggle -->
+    <div class="theme-toggle">
+      <button id="themeToggle">
+        <span id="themeIcon">🌞</span>
+        <span id="themeLabel">Light Mode</span>
+      </button>
+    </div>
+
     <!-- Logout Button at Bottom -->
-    <a href="logout.php" class="nav-link" style="margin-top: auto; color: #ef5350; border-top: 1px solid var(--border-color); padding-top: 1rem;">
+    <a href="logout.php" class="nav-link" style="margin-top: 1rem; color: #ef5350; border-top: 1px solid var(--border-color); padding-top: 1rem;">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
       LOGOUT
     </a>
@@ -511,7 +598,7 @@ $recommendations = [
     <!-- Content Sections -->
     <div id="recommendationsContent" style="display: none;">
       <div class="card">
-        <h5 class="mb-3">Based on your Assessment, you can do the following:</h5>
+        <h5 class="mb-3" style="color: var(--text-dark); transition: color 0.3s ease;">Based on your Assessment, you can do the following:</h5>
         <ul class="recommendation-list">
           <?php foreach ($recommendations as $rec): ?>
             <li><?= htmlspecialchars($rec) ?></li>
@@ -525,7 +612,7 @@ $recommendations = [
 
     <div id="appointmentsContent">
       <div class="card">
-        <h5 class="mb-3">Upcoming Appointments</h5>
+        <h5 class="mb-3" style="color: var(--text-dark); transition: color 0.3s ease;">Upcoming Appointments</h5>
         <?php if (count($upcomingAppointments) > 0): ?>
           <?php foreach ($upcomingAppointments as $apt): ?>
             <div class="appointment-item">
@@ -550,7 +637,7 @@ $recommendations = [
             </div>
           <?php endforeach; ?>
         <?php else: ?>
-          <p class="text-muted text-center">No upcoming appointments</p>
+          <p style="color: var(--text-muted); transition: color 0.3s ease;" class="text-center">No upcoming appointments</p>
         <?php endif; ?>
       </div>
     </div>
@@ -579,11 +666,36 @@ $recommendations = [
       recommendationsContent.style.display = 'none';
     });
 
-    // Dark mode toggle (if you want to add it)
+    // Dark mode toggle
+    const toggleBtn = document.getElementById('themeToggle');
+    const icon = document.getElementById('themeIcon');
+    const label = document.getElementById('themeLabel');
+
+    // Check for saved theme preference
     const prefersDark = localStorage.getItem('dark-mode') === 'true';
     if (prefersDark) {
       document.body.classList.add('dark-mode');
+      icon.textContent = '🌙';
+      label.textContent = 'Dark Mode';
     }
+
+    // Toggle theme
+    toggleBtn.addEventListener('click', () => {
+      document.body.classList.toggle('dark-mode');
+      const isDark = document.body.classList.contains('dark-mode');
+      localStorage.setItem('dark-mode', isDark);
+      
+      // Animate icon
+      icon.style.transform = 'rotate(360deg)';
+      setTimeout(() => icon.style.transform = 'rotate(0deg)', 500);
+      
+      // Update icon and label
+      icon.textContent = isDark ? '🌙' : '🌞';
+      label.textContent = isDark ? 'Dark Mode' : 'Light Mode';
+    });
+
+    // Smooth transition for icon
+    icon.style.transition = 'transform 0.5s ease';
   </script>
 </body>
 </html>

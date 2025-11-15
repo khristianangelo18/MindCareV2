@@ -60,6 +60,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       background-color: var(--bg-light);
       color: var(--text-dark);
       overflow-x: hidden;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    /* Dark Mode Variables - these colors replace light mode colors when dark mode is active */
+    body.dark-mode {
+      --bg-light: #1a1a1a;
+      --sidebar-bg: #2a2a2a;
+      --card-bg: #2a2a2a;
+      --text-dark: #f1f1f1;
+      --text-muted: #b0b0b0;
+      --border-color: #3a3a3a;
     }
 
     /* Sidebar */
@@ -75,6 +86,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       z-index: 1000;
       display: flex;
       flex-direction: column;
+      transition: background-color 0.3s ease, border-color 0.3s ease;
     }
 
     .sidebar .logo-wrapper {
@@ -87,7 +99,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     .sidebar .nav-link {
-      color: #2b2f38;
+      color: var(--text-dark);
       padding: 0.65rem 1rem;
       border-radius: 8px;
       margin-bottom: 0.5rem;
@@ -110,6 +122,38 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     .sidebar .nav-link.active {
       background-color: #5ad0be;
       color: #ffffff;
+    }
+
+    /* Dark Mode Toggle Button */
+    .theme-toggle {
+      margin-top: auto;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .theme-toggle button {
+      width: 100%;
+      padding: 0.65rem 1rem;
+      background: transparent;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      color: var(--text-dark);
+      font-size: 0.625rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      transition: all 0.3s ease;
+    }
+
+    .theme-toggle button:hover {
+      background-color: rgba(90, 208, 190, 0.1);
+      border-color: var(--primary-teal);
+      color: var(--primary-teal);
     }
 
     /* Main Content Area */
@@ -157,6 +201,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       color: #c62828;
     }
 
+    body.dark-mode .alert-danger {
+      background-color: rgba(239, 83, 80, 0.2);
+      color: #ef5350;
+    }
+
     /* Form Card */
     .form-card {
       background: var(--card-bg);
@@ -164,6 +213,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       border-radius: 12px;
       padding: 2rem;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+
+    body.dark-mode .form-card {
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
     }
 
     /* Form Elements */
@@ -196,7 +250,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       outline: none;
       border-color: var(--primary-teal);
       box-shadow: 0 0 0 3px rgba(90, 208, 190, 0.1);
-      background: #fff;
+      background: var(--card-bg);
+    }
+
+    /* Dark mode specific styling for form inputs */
+    body.dark-mode .form-control,
+    body.dark-mode .form-select {
+      background: #1a1a1a;
+      border-color: var(--border-color);
+    }
+
+    body.dark-mode .form-control:focus,
+    body.dark-mode .form-select:focus {
+      background: #2a2a2a;
     }
 
     /* Buttons */
@@ -306,8 +372,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       </a>
     </nav>
 
-    <!-- Logout Button at Bottom -->
-    <a href="logout.php" class="nav-link" style="margin-top: auto; color: #ef5350; border-top: 1px solid var(--border-color); padding-top: 1rem;">
+    <!-- Dark Mode Toggle Button -->
+    <div class="theme-toggle">
+      <button id="themeToggle">
+        <span id="themeIcon">🌞</span>
+        <span id="themeLabel">Light Mode</span>
+      </button>
+    </div>
+
+    <!-- Logout Button -->
+    <a href="logout.php" class="nav-link" style="margin-top: 1rem; color: #ef5350; border-top: 1px solid var(--border-color); padding-top: 1rem;">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
       LOGOUT
     </a>
@@ -378,5 +452,51 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
   <!-- Scripts -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Dark Mode Toggle Functionality
+    // This script handles switching between light and dark color schemes
+    
+    // Get references to the toggle button and its visual elements
+    const toggleBtn = document.getElementById('themeToggle'); // The clickable button
+    const icon = document.getElementById('themeIcon'); // The emoji icon (sun/moon)
+    const label = document.getElementById('themeLabel'); // The text label
+
+    // Check if user previously saved a theme preference in browser's localStorage
+    // localStorage is a way to save data that persists even after closing the browser
+    const prefersDark = localStorage.getItem('dark-mode') === 'true';
+    
+    // If user prefers dark mode, apply it immediately when page loads
+    if (prefersDark) {
+      document.body.classList.add('dark-mode'); // Add CSS class that triggers dark colors
+      icon.textContent = '🌙'; // Change icon to moon
+      label.textContent = 'Dark Mode'; // Update label
+    }
+
+    // Add click event listener to the toggle button
+    toggleBtn.addEventListener('click', () => {
+      // Toggle the 'dark-mode' class on the body element
+      // If it's there, remove it. If it's not there, add it.
+      document.body.classList.toggle('dark-mode');
+      
+      // Check if dark mode is now active after the toggle
+      const isDark = document.body.classList.contains('dark-mode');
+      
+      // Save the user's preference to localStorage
+      // This way, their choice persists across page visits and browser sessions
+      localStorage.setItem('dark-mode', isDark);
+      
+      // Add a smooth rotation animation to the icon for visual feedback
+      icon.style.transform = 'rotate(360deg)'; // Spin 360 degrees
+      setTimeout(() => icon.style.transform = 'rotate(0deg)', 500); // Reset after 500ms
+      
+      // Update the icon and label text based on the current theme
+      // Ternary operator: if isDark is true, use moon icon, else use sun icon
+      icon.textContent = isDark ? '🌙' : '🌞';
+      label.textContent = isDark ? 'Dark Mode' : 'Light Mode';
+    });
+
+    // Add CSS transition property to make the icon rotation smooth
+    icon.style.transition = 'transform 0.5s ease';
+  </script>
 </body>
 </html>

@@ -43,6 +43,17 @@ $appointments = supabaseSelect(
       background-color: var(--bg-light);
       color: var(--text-dark);
       overflow-x: hidden;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    /* Dark Mode Variables */
+    body.dark-mode {
+      --bg-light: #1a1a1a;
+      --sidebar-bg: #2a2a2a;
+      --card-bg: #2a2a2a;
+      --text-dark: #f1f1f1;
+      --text-muted: #b0b0b0;
+      --border-color: #3a3a3a;
     }
 
     /* Sidebar */
@@ -58,6 +69,7 @@ $appointments = supabaseSelect(
       z-index: 1000;
       display: flex;
       flex-direction: column;
+      transition: background-color 0.3s ease, border-color 0.3s ease;
     }
 
     .sidebar .logo-wrapper {
@@ -70,7 +82,7 @@ $appointments = supabaseSelect(
     }
 
     .sidebar .nav-link {
-      color: #2b2f38;
+      color: var(--text-dark);
       padding: 0.65rem 1rem;
       border-radius: 8px;
       margin-bottom: 0.5rem;
@@ -93,6 +105,38 @@ $appointments = supabaseSelect(
     .sidebar .nav-link.active {
       background-color: #5ad0be;
       color: #ffffff;
+    }
+
+    /* Dark Mode Toggle Button */
+    .theme-toggle {
+      margin-top: auto;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .theme-toggle button {
+      width: 100%;
+      padding: 0.65rem 1rem;
+      background: transparent;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      color: var(--text-dark);
+      font-size: 0.625rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      transition: all 0.3s ease;
+    }
+
+    .theme-toggle button:hover {
+      background-color: rgba(90, 208, 190, 0.1);
+      border-color: var(--primary-teal);
+      color: var(--primary-teal);
     }
 
     /* Main Content Area */
@@ -141,6 +185,11 @@ $appointments = supabaseSelect(
       color: var(--primary-teal-dark);
     }
 
+    body.dark-mode .alert-success {
+      background-color: rgba(90, 208, 190, 0.2);
+      color: var(--primary-teal);
+    }
+
     .alert-info {
       background-color: rgba(90, 208, 190, 0.05);
       color: var(--text-muted);
@@ -155,6 +204,11 @@ $appointments = supabaseSelect(
       padding: 2rem;
       margin-bottom: 2rem;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+
+    body.dark-mode .section-box {
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
     }
 
     .section-title {
@@ -202,6 +256,10 @@ $appointments = supabaseSelect(
       background-color: rgba(90, 208, 190, 0.03);
     }
 
+    body.dark-mode .appointments-table tbody tr:hover {
+      background-color: rgba(90, 208, 190, 0.08);
+    }
+
     /* Status Badge */
     .status-badge {
       display: inline-block;
@@ -222,9 +280,19 @@ $appointments = supabaseSelect(
       color: #2e7d32;
     }
 
+    body.dark-mode .status-badge.confirmed {
+      background-color: rgba(76, 175, 80, 0.2);
+      color: #81c784;
+    }
+
     .status-badge.cancelled {
       background-color: rgba(244, 67, 54, 0.1);
       color: #c62828;
+    }
+
+    body.dark-mode .status-badge.cancelled {
+      background-color: rgba(244, 67, 54, 0.2);
+      color: #ef5350;
     }
 
     /* Action Buttons */
@@ -300,6 +368,7 @@ $appointments = supabaseSelect(
       height: 80px;
       margin-bottom: 1rem;
       opacity: 0.3;
+      stroke: var(--text-muted);
     }
 
     .empty-state h4 {
@@ -376,8 +445,16 @@ $appointments = supabaseSelect(
       </a>
     </nav>
 
-    <!-- Logout Button at Bottom -->
-    <a href="logout.php" class="nav-link" style="margin-top: auto; color: #ef5350; border-top: 1px solid var(--border-color); padding-top: 1rem;">
+    <!-- Dark Mode Toggle -->
+    <div class="theme-toggle">
+      <button id="themeToggle">
+        <span id="themeIcon">🌞</span>
+        <span id="themeLabel">Light Mode</span>
+      </button>
+    </div>
+
+    <!-- Logout Button -->
+    <a href="logout.php" class="nav-link" style="margin-top: 1rem; color: #ef5350; border-top: 1px solid var(--border-color); padding-top: 1rem;">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
       LOGOUT
     </a>
@@ -464,5 +541,37 @@ $appointments = supabaseSelect(
 
   <!-- Scripts -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Dark mode toggle
+    const toggleBtn = document.getElementById('themeToggle');
+    const icon = document.getElementById('themeIcon');
+    const label = document.getElementById('themeLabel');
+
+    // Check for saved theme preference
+    const prefersDark = localStorage.getItem('dark-mode') === 'true';
+    if (prefersDark) {
+      document.body.classList.add('dark-mode');
+      icon.textContent = '🌙';
+      label.textContent = 'Dark Mode';
+    }
+
+    // Toggle theme
+    toggleBtn.addEventListener('click', () => {
+      document.body.classList.toggle('dark-mode');
+      const isDark = document.body.classList.contains('dark-mode');
+      localStorage.setItem('dark-mode', isDark);
+      
+      // Animate icon
+      icon.style.transform = 'rotate(360deg)';
+      setTimeout(() => icon.style.transform = 'rotate(0deg)', 500);
+      
+      // Update icon and label
+      icon.textContent = isDark ? '🌙' : '🌞';
+      label.textContent = isDark ? 'Dark Mode' : 'Light Mode';
+    });
+
+    // Smooth transition for icon
+    icon.style.transition = 'transform 0.5s ease';
+  </script>
 </body>
 </html>

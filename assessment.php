@@ -30,11 +30,23 @@ $user_name = $_SESSION['user']['fullname'] ?? 'User';
       --border-color: #e9edf5;
     }
 
+    /* FIXED: Changed background to match dashboard and book appointment */
     body {
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      background-color: var(--bg-light);
+      background-color: var(--bg-light); /* FIXED: Changed from default to #f8f9fa */
       color: var(--text-dark);
       overflow-x: hidden;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    /* Dark Mode Variables */
+    body.dark-mode {
+      --bg-light: #1a1a1a;
+      --sidebar-bg: #2a2a2a;
+      --card-bg: #2d2d2d;
+      --text-dark: #f1f1f1;
+      --text-muted: #b0b0b0;
+      --border-color: #3a3a3a;
     }
 
     /* Sidebar */
@@ -50,6 +62,7 @@ $user_name = $_SESSION['user']['fullname'] ?? 'User';
       z-index: 1000;
       display: flex;
       flex-direction: column;
+      transition: background-color 0.3s ease;
     }
 
     .sidebar .logo-wrapper {
@@ -62,7 +75,7 @@ $user_name = $_SESSION['user']['fullname'] ?? 'User';
     }
 
     .sidebar .nav-link {
-      color: #2b2f38;
+      color: var(--text-dark);
       padding: 0.65rem 1rem;
       border-radius: 8px;
       margin-bottom: 0.5rem;
@@ -87,10 +100,42 @@ $user_name = $_SESSION['user']['fullname'] ?? 'User';
       color: #ffffff;
     }
 
-    /* Main Content Area - THIS IS KEY */
+    /* Dark Mode Toggle Button */
+    .theme-toggle {
+      margin-top: auto;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .theme-toggle button {
+      width: 100%;
+      padding: 0.65rem 1rem;
+      background: transparent;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      color: var(--text-dark);
+      font-size: 0.625rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      transition: all 0.3s ease;
+    }
+
+    .theme-toggle button:hover {
+      background-color: rgba(90, 208, 190, 0.1);
+      border-color: var(--primary-teal);
+      color: var(--primary-teal);
+    }
+
+    /* Main Content Area - FIXED: Match dashboard padding */
     .main-wrapper {
       margin-left: 250px;
-      padding: 2rem;
+      padding: 2rem; /* FIXED: Changed from default to match dashboard */
       width: calc(100% - 250px);
       min-height: 100vh;
     }
@@ -103,6 +148,7 @@ $user_name = $_SESSION['user']['fullname'] ?? 'User';
     /* Header */
     .page-header {
       margin-bottom: 2rem;
+      margin-top: 0; /* FIXED: Ensure no top margin */
     }
 
     .page-header h1 {
@@ -110,6 +156,7 @@ $user_name = $_SESSION['user']['fullname'] ?? 'User';
       font-weight: 700;
       color: var(--text-dark);
       margin-bottom: 0.5rem;
+      transition: color 0.3s ease;
     }
 
     .page-header h1 .user-name {
@@ -119,6 +166,7 @@ $user_name = $_SESSION['user']['fullname'] ?? 'User';
     .page-header .subtitle {
       color: var(--text-muted);
       font-size: 0.95rem;
+      transition: color 0.3s ease;
     }
 
     /* Section Box */
@@ -129,6 +177,11 @@ $user_name = $_SESSION['user']['fullname'] ?? 'User';
       padding: 3rem;
       margin-bottom: 2rem;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      transition: all 0.3s ease;
+    }
+
+    body.dark-mode .section-box {
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
     }
 
     .section-title {
@@ -136,6 +189,7 @@ $user_name = $_SESSION['user']['fullname'] ?? 'User';
       font-weight: 600;
       color: var(--text-dark);
       margin: 0 0 2rem 0;
+      transition: color 0.3s ease;
     }
 
     /* Question */
@@ -149,6 +203,7 @@ $user_name = $_SESSION['user']['fullname'] ?? 'User';
       font-weight: 500;
       color: var(--text-dark);
       margin-bottom: 0.5rem;
+      transition: color 0.3s ease;
     }
 
     .question-item label .num {
@@ -165,6 +220,7 @@ $user_name = $_SESSION['user']['fullname'] ?? 'User';
       border-radius: 8px;
       font-size: 0.9rem;
       background: var(--bg-light);
+      color: var(--text-dark);
       transition: all 0.3s ease;
     }
 
@@ -173,7 +229,7 @@ $user_name = $_SESSION['user']['fullname'] ?? 'User';
       outline: none;
       border-color: var(--primary-teal);
       box-shadow: 0 0 0 3px rgba(90, 208, 190, 0.1);
-      background: #fff;
+      background: var(--card-bg);
     }
 
     /* Submit Button */
@@ -255,8 +311,16 @@ $user_name = $_SESSION['user']['fullname'] ?? 'User';
       </a>
     </nav>
 
+    <!-- Dark Mode Toggle -->
+    <div class="theme-toggle">
+      <button id="themeToggle">
+        <span id="themeIcon">🌞</span>
+        <span id="themeLabel">Light Mode</span>
+      </button>
+    </div>
+
     <!-- Logout Button at Bottom -->
-    <a href="logout.php" class="nav-link" style="margin-top: auto; color: #ef5350; border-top: 1px solid var(--border-color); padding-top: 1rem;">
+    <a href="logout.php" class="nav-link" style="margin-top: 1rem; color: #ef5350; border-top: 1px solid var(--border-color); padding-top: 1rem;">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
       LOGOUT
     </a>
@@ -433,6 +497,39 @@ $user_name = $_SESSION['user']['fullname'] ?? 'User';
     </div>
   </div>
 
+  <!-- Scripts -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Dark mode toggle
+    const toggleBtn = document.getElementById('themeToggle');
+    const icon = document.getElementById('themeIcon');
+    const label = document.getElementById('themeLabel');
+
+    // Check for saved theme preference
+    const prefersDark = localStorage.getItem('dark-mode') === 'true';
+    if (prefersDark) {
+      document.body.classList.add('dark-mode');
+      icon.textContent = '🌙';
+      label.textContent = 'Dark Mode';
+    }
+
+    // Toggle theme
+    toggleBtn.addEventListener('click', () => {
+      document.body.classList.toggle('dark-mode');
+      const isDark = document.body.classList.contains('dark-mode');
+      localStorage.setItem('dark-mode', isDark);
+      
+      // Animate icon
+      icon.style.transform = 'rotate(360deg)';
+      setTimeout(() => icon.style.transform = 'rotate(0deg)', 500);
+      
+      // Update icon and label
+      icon.textContent = isDark ? '🌙' : '🌞';
+      label.textContent = isDark ? 'Dark Mode' : 'Light Mode';
+    });
+
+    // Smooth transition for icon
+    icon.style.transition = 'transform 0.5s ease';
+  </script>
 </body>
 </html>
