@@ -21,13 +21,13 @@ $current_date = date('l, F j, Y, g:i A');
 
 $specialists = [
   8 => [
-    'name' => 'Dr. Santos',
+    'name' => 'Dr. Sophia Dela',
     'role' => 'Psychologist',
     'description' => 'Registered Psychologist',
-    'profile_pic' => 'images/Tiu_Main.jpg',
+    'profile_pic' => 'images/Dr.Dela.jpg',
     'location' => 'Pasig City',
     'experience' => '1 Year',
-    'contact' => '+63 912 345 6789',
+    'contact' => '+63 962 8469 320',
     'availability' => [
       'Monday' => ['09:00 AM', '10:00 AM', '02:00 PM'],
       'Tuesday' => ['09:00 AM', '11:00 AM'],
@@ -40,7 +40,7 @@ $specialists = [
     'name' => 'Dr. Reyes',
     'role' => 'Psychiatrist',
     'description' => 'Registered and Certified Psychiatrist',
-    'profile_pic' => 'images/Tiu_Main.jpg',
+    'profile_pic' => 'images/Dr.Dela.jpg',
     'location' => 'Pasig City',
     'experience' => '5 Years',
     'contact' => '+63 917 654 3210',
@@ -275,12 +275,14 @@ $specialists = [
       background: var(--card-bg);
       border: 1px solid var(--border-color);
       border-radius: 12px;
-      padding: 2rem;
+      padding: 0;
       cursor: pointer;
       transition: all 0.3s ease;
       position: relative;
       display: flex;
-      flex-direction: column;
+      flex-direction: row;
+      overflow: hidden;
+      min-height: 200px;
     }
 
     body.dark-mode .specialist-card {
@@ -299,26 +301,33 @@ $specialists = [
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      margin-bottom: 1.5rem;
+      margin-bottom: 0;
+      flex: 1;
+      padding: 1.5rem 2rem 0 2rem;
     }
 
     .specialist-info-wrapper {
       display: flex;
-      gap: 1.5rem;
+      gap: 0;
       align-items: flex-start;
+      width: 100%;
     }
 
     .specialist-profile-pic {
-      width: 80px;
-      height: 80px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 3px solid var(--border-color);
+      width: 200px;
+      height: 100%;
+      border-radius: 0;
+      object-fit: contain;
+      object-position: center;
+      background-color: var(--card-bg);
+      border: none;
+      border-right: 3px solid var(--border-color);
       flex-shrink: 0;
     }
 
     .specialist-info {
       flex: 1;
+      padding-left: 2rem;
     }
 
     .specialist-badge {
@@ -356,21 +365,27 @@ $specialists = [
     .specialist-role {
       color: var(--text-muted);
       font-size: 0.875rem;
-      margin-bottom: 0.5rem;
+      margin-bottom: 0;
     }
 
     .specialist-details-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0 2rem;
+      grid-template-columns: 1fr auto;
+      gap: 0.5rem 2rem;
       margin-top: 0.5rem;
     }
 
-    .specialist-details-left,
+    .specialist-details-left {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
     .specialist-details-right {
       display: flex;
       flex-direction: column;
       gap: 0.5rem;
+      text-align: right;
     }
 
     .specialist-details-row {
@@ -401,13 +416,15 @@ $specialists = [
     .specialist-content {
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-start;
+      padding: 0 2rem 1.5rem 4rem;
     }
 
     .specialist-next-info {
       display: flex;
       flex-direction: column;
       gap: 0.125rem;
+      align-self: flex-start;
     }
 
     .specialist-next-label {
@@ -424,7 +441,7 @@ $specialists = [
 
     .specialist-status {
       position: absolute;
-      top: 2rem;
+      top: 1.5rem;
       right: 2rem;
       display: flex;
       align-items: center;
@@ -889,59 +906,61 @@ $specialists = [
             $profilePic = $specialist['profile_pic'] ?? 'images/default-doctor.jpg';
           ?>
           <div class="specialist-card" onclick="selectSpecialist(<?= $id ?>)">
-            <div class="specialist-status <?= $isAvailable ? 'status-available' : 'status-unavailable' ?>">
-              <?= $isAvailable ? 'Available' : 'Unavailable' ?>
-            </div>
+            <img src="<?= htmlspecialchars($profilePic) ?>" alt="<?= htmlspecialchars($specialist['name']) ?>" class="specialist-profile-pic" onerror="this.src='https://via.placeholder.com/200x200/5ad0be/ffffff?text=<?= substr($specialist['name'], 4, 1) ?>'">
             
-            <div class="specialist-header">
-              <div class="specialist-info-wrapper">
-                <img src="<?= htmlspecialchars($profilePic) ?>" alt="<?= htmlspecialchars($specialist['name']) ?>" class="specialist-profile-pic" onerror="this.src='https://via.placeholder.com/80/5ad0be/ffffff?text=<?= substr($specialist['name'], 4, 1) ?>'">
-                
-                <div class="specialist-info">
-                  <div class="specialist-badge <?= strtolower($specialist['role']) === 'psychologist' ? 'badge-psychologist' : 'badge-psychiatrist' ?>">
-                    <?= $specialist['role'] ?>
-                  </div>
-                  
-                  <div class="specialist-name">
-                    <?= $specialist['name'] ?>
-                    <span class="verified-icon">●</span>
-                  </div>
-                  
-                  <div class="specialist-details-grid">
-                    <!-- Left column: Description and Location -->
-                    <div class="specialist-details-left">
-                      <div class="specialist-role"><?= $specialist['description'] ?></div>
-                      <div class="specialist-detail-item">
-                        <i class="fas fa-map-marker-alt"></i>
-                        <span><?= $specialist['location'] ?></span>
-                      </div>
+            <div style="flex: 1; display: flex; flex-direction: column;">
+              <div class="specialist-status <?= $isAvailable ? 'status-available' : 'status-unavailable' ?>">
+                <?= $isAvailable ? 'Available' : 'Unavailable' ?>
+              </div>
+              
+              <div class="specialist-header">
+                <div class="specialist-info-wrapper">
+                  <div class="specialist-info">
+                    <div class="specialist-badge <?= strtolower($specialist['role']) === 'psychologist' ? 'badge-psychologist' : 'badge-psychiatrist' ?>">
+                      <?= $specialist['role'] ?>
                     </div>
                     
-                    <!-- Right column: Contact and Experience -->
-                    <div class="specialist-details-right">
-                      <div class="specialist-detail-item">
-                        <i class="fas fa-phone"></i>
-                        <span><?= $specialist['contact'] ?></span>
+                    <div class="specialist-name">
+                      <?= $specialist['name'] ?>
+                      <span class="verified-icon">●</span>
+                    </div>
+                    
+                    <div class="specialist-details-grid">
+                      <!-- Left column: Description and Location -->
+                      <div class="specialist-details-left">
+                        <div class="specialist-role"><?= $specialist['description'] ?></div>
+                        <div class="specialist-detail-item">
+                          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                          <span><?= $specialist['location'] ?></span>
+                        </div>
                       </div>
-                      <div class="specialist-detail-item">
-                        <i class="fas fa-briefcase"></i>
-                        <span><?= $specialist['experience'] ?> of Experience</span>
+                      
+                      <!-- Right column: Contact and Experience -->
+                      <div class="specialist-details-right">
+                        <div class="specialist-detail-item">
+                          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                          <span><?= $specialist['contact'] ?></span>
+                        </div>
+                        <div class="specialist-detail-item">
+                          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+                          <span><?= $specialist['experience'] ?> of Experience</span>
+                        </div>
                       </div>
                     </div>
                   </div>
                 </div>
               </div>
-            </div>
             
-            <div class="specialist-content">
-              <div class="specialist-next-info">
-                <span class="specialist-next-label">Next available at</span>
-                <span class="specialist-next-time"><?= $nextTime ?> - <?= date('d', strtotime('next ' . $nextDay)) ?> Oct, <?= substr($nextDay, 0, 3) ?></span>
+              <div class="specialist-content">
+                <div class="specialist-next-info">
+                  <span class="specialist-next-label">Next available at</span>
+                  <span class="specialist-next-time"><?= $nextTime ?> - <?= date('d', strtotime('next ' . $nextDay)) ?> Oct, <?= substr($nextDay, 0, 3) ?></span>
+                </div>
+                
+                <button class="btn-book-specialist" onclick="event.stopPropagation(); selectSpecialist(<?= $id ?>)">
+                  📅 Book Appointment
+                </button>
               </div>
-              
-              <button class="btn-book-specialist" onclick="event.stopPropagation(); selectSpecialist(<?= $id ?>)">
-                📅 Book Appointment
-              </button>
             </div>
           </div>
         <?php endforeach; ?>
