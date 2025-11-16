@@ -25,6 +25,9 @@ $specialists = [
     'role' => 'Psychologist',
     'description' => 'Registered Psychologist',
     'profile_pic' => 'images/Tiu_Main.jpg',
+    'location' => 'Pasig City',
+    'experience' => '1 Year',
+    'contact' => '+63 912 345 6789',
     'availability' => [
       'Monday' => ['09:00 AM', '10:00 AM', '02:00 PM'],
       'Tuesday' => ['09:00 AM', '11:00 AM'],
@@ -38,6 +41,9 @@ $specialists = [
     'role' => 'Psychiatrist',
     'description' => 'Registered and Certified Psychiatrist',
     'profile_pic' => 'images/Tiu_Main.jpg',
+    'location' => 'Pasig City',
+    'experience' => '5 Years',
+    'contact' => '+63 917 654 3210',
     'availability' => [
       'Monday' => ['08:00 AM', '01:00 PM'],
       'Tuesday' => ['10:00 AM', '03:00 PM'],
@@ -350,8 +356,47 @@ $specialists = [
     .specialist-role {
       color: var(--text-muted);
       font-size: 0.875rem;
-      margin-bottom: 0;
+      margin-bottom: 0.5rem;
     }
+
+    .specialist-details-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0 2rem;
+      margin-top: 0.5rem;
+    }
+
+    .specialist-details-left,
+    .specialist-details-right {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .specialist-details-row {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .specialist-detail-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+    }
+
+    .specialist-detail-item i {
+      color: var(--primary-teal);
+      font-size: 0.875rem;
+      width: 16px;
+      text-align: center;
+    }
+
 
     .specialist-content {
       display: flex;
@@ -461,6 +506,20 @@ $specialists = [
       justify-content: space-between;
     }
 
+    .selected-specialist-info {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .selected-specialist-avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--primary-teal);
+    }
+
     .selected-specialist-info h5 {
       font-size: 1.25rem;
       font-weight: 700;
@@ -519,10 +578,22 @@ $specialists = [
       align-items: center;
       justify-content: center;
       transition: all 0.2s ease;
+      color: var(--text-dark);
     }
 
     .calendar-nav button:hover {
       background: var(--bg-light);
+      border-color: var(--primary-teal);
+    }
+
+    body.dark-mode .calendar-nav button {
+      background: transparent;
+      border-color: var(--border-color);
+      color: var(--text-dark);
+    }
+
+    body.dark-mode .calendar-nav button:hover {
+      background: rgba(90, 208, 190, 0.1);
       border-color: var(--primary-teal);
     }
 
@@ -558,7 +629,22 @@ $specialists = [
       cursor: default;
     }
 
-    .calendar-day:not(.empty):hover {
+    .calendar-day.disabled {
+      color: var(--text-muted);
+      opacity: 0.4;
+      cursor: not-allowed;
+      background: rgba(0, 0, 0, 0.02);
+    }
+
+    .calendar-day.disabled.today {
+      opacity: 1;
+      border: 2px solid var(--primary-teal);
+      background: rgba(90, 208, 190, 0.2);
+      font-weight: 700;
+      color: var(--primary-teal);
+    }
+
+    .calendar-day:not(.empty):not(.disabled):hover {
       background: rgba(90, 208, 190, 0.1);
     }
 
@@ -570,6 +656,13 @@ $specialists = [
 
     .calendar-day.today {
       border: 2px solid var(--primary-teal);
+      background: rgba(90, 208, 190, 0.15);
+      font-weight: 600;
+    }
+
+    .calendar-day.today.selected {
+      background: var(--primary-teal);
+      color: white;
     }
 
     /* Time Slots */
@@ -814,7 +907,28 @@ $specialists = [
                     <span class="verified-icon">●</span>
                   </div>
                   
-                  <div class="specialist-role"><?= $specialist['description'] ?></div>
+                  <div class="specialist-details-grid">
+                    <!-- Left column: Description and Location -->
+                    <div class="specialist-details-left">
+                      <div class="specialist-role"><?= $specialist['description'] ?></div>
+                      <div class="specialist-detail-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span><?= $specialist['location'] ?></span>
+                      </div>
+                    </div>
+                    
+                    <!-- Right column: Contact and Experience -->
+                    <div class="specialist-details-right">
+                      <div class="specialist-detail-item">
+                        <i class="fas fa-phone"></i>
+                        <span><?= $specialist['contact'] ?></span>
+                      </div>
+                      <div class="specialist-detail-item">
+                        <i class="fas fa-briefcase"></i>
+                        <span><?= $specialist['experience'] ?> of Experience</span>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -845,8 +959,11 @@ $specialists = [
       <!-- Selected Specialist Info Bar -->
       <div class="selected-specialist-bar">
         <div class="selected-specialist-info">
-          <h5 id="selectedSpecialistName">Dr. Santos</h5>
-          <p id="selectedSpecialistRole">Psychologist</p>
+          <img src="" alt="Specialist" id="selectedSpecialistAvatar" class="selected-specialist-avatar">
+          <div>
+            <h5 id="selectedSpecialistName">Dr. Santos</h5>
+            <p id="selectedSpecialistRole">Psychologist</p>
+          </div>
         </div>
       </div>
 
@@ -902,8 +1019,8 @@ $specialists = [
     let selectedSpecialist = null;
     let selectedDate = null;
     let selectedTime = null;
-    let currentMonth = 9; // October (0-indexed)
-    let currentYear = 2025;
+    let currentMonth = new Date().getMonth(); // Start at current month
+    let currentYear = new Date().getFullYear(); // Current year
 
     function selectSpecialist(id) {
       selectedSpecialist = id;
@@ -912,6 +1029,7 @@ $specialists = [
       // Update selected specialist info
       document.getElementById('selectedSpecialistName').textContent = specialist.name;
       document.getElementById('selectedSpecialistRole').textContent = specialist.description;
+      document.getElementById('selectedSpecialistAvatar').src = specialist.profile_pic;
       
       // Hide specialist view and show booking view
       document.getElementById('specialistView').classList.add('hidden');
@@ -957,12 +1075,28 @@ $specialists = [
         const date = new Date(currentYear, currentMonth, day);
         const dayName = date.toLocaleDateString('en-US', { weekday: 'long' });
         const isWeekday = date.getDay() >= 1 && date.getDay() <= 5;
-        const isToday = date.toDateString() === new Date().toDateString();
         
-        if (isWeekday) {
-          calendarHTML += `<div class="calendar-day ${isToday ? 'today' : ''}" onclick="selectDate(${day})">${day}</div>`;
+        // Get today's date
+        const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const currentDate = new Date(currentYear, currentMonth, day);
+        
+        const isToday = (currentDate.getFullYear() === today.getFullYear() && 
+                        currentDate.getMonth() === today.getMonth() && 
+                        currentDate.getDate() === today.getDate());
+        const isPast = currentDate < today;
+        
+        // Highlight today even if it's disabled (weekend or past)
+        if (isToday) {
+          if (isWeekday && !isPast) {
+            calendarHTML += `<div class="calendar-day today" onclick="selectDate(${day})">${day}</div>`;
+          } else {
+            calendarHTML += `<div class="calendar-day disabled today">${day}</div>`;
+          }
+        } else if (isWeekday && !isPast) {
+          calendarHTML += `<div class="calendar-day" onclick="selectDate(${day})">${day}</div>`;
         } else {
-          calendarHTML += `<div class="calendar-day empty">${day}</div>`;
+          calendarHTML += `<div class="calendar-day disabled">${day}</div>`;
         }
       }
       
@@ -971,11 +1105,20 @@ $specialists = [
 
     function selectDate(day) {
       const date = new Date(currentYear, currentMonth, day);
+      
+      // Prevent selecting past dates
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      date.setHours(0, 0, 0, 0);
+      if (date.getTime() < today.getTime()) {
+        return; // Don't allow past dates to be selected
+      }
+      
       const dayName = date.toLocaleDateString('en-US', { weekday: 'long' });
       
       selectedDate = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
       
-      document.querySelectorAll('.calendar-day:not(.empty)').forEach(d => d.classList.remove('selected'));
+      document.querySelectorAll('.calendar-day:not(.empty):not(.disabled)').forEach(d => d.classList.remove('selected'));
       event.target.classList.add('selected');
       
       displayTimeSlots(dayName);
@@ -998,11 +1141,38 @@ $specialists = [
       `;
       
       availability[dayName].forEach(time => {
-        html += `<button class="timeslot-btn" onclick="selectTime('${time}')">${time}</button>`;
+        const endTime = calculateEndTime(time);
+        html += `<button class="timeslot-btn" onclick="selectTime('${time}')">${time} - ${endTime}</button>`;
       });
       
       html += `</div></div>`;
       wrapper.innerHTML = html;
+    }
+
+    // Calculate end time (1 hour after start time)
+    function calculateEndTime(startTime) {
+      const [time, period] = startTime.split(' ');
+      let [hours, minutes] = time.split(':').map(Number);
+      
+      // Add 1 hour
+      hours += 1;
+      
+      // Handle AM/PM conversion
+      let newPeriod = period;
+      if (hours === 12 && period === 'AM') {
+        newPeriod = 'PM';
+      } else if (hours > 12) {
+        hours -= 12;
+        newPeriod = 'PM';
+      } else if (hours === 12 && period === 'PM') {
+        newPeriod = 'PM';
+      }
+      
+      // Format with leading zero if needed
+      const formattedHours = hours.toString().padStart(2, '0');
+      const formattedMinutes = minutes.toString().padStart(2, '0');
+      
+      return `${formattedHours}:${formattedMinutes} ${newPeriod}`;
     }
 
     function selectTime(time) {
