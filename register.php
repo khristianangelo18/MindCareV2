@@ -483,7 +483,10 @@ if (session_status() === PHP_SESSION_NONE) {
             </div>
           <?php endif; ?>
 
-          <form method="POST" action="register-handler.php">
+          <!-- Error container for validation messages -->
+          <div id="validationError" style="display: none;"></div>
+
+          <form method="POST" action="register-handler.php" id="registerForm">
             <!-- 1. Full Name -->
             <div class="mb-3">
               <input type="text" name="fullname" class="form-control fullname-input" placeholder="Full Name" required />
@@ -491,7 +494,7 @@ if (session_status() === PHP_SESSION_NONE) {
 
             <!-- 2. Email -->
             <div class="mb-3">
-              <input type="email" name="email" class="form-control" placeholder="Email Address" required />
+              <input type="email" name="email" id="email" class="form-control" placeholder="Email Address" required />
             </div>
 
             <!-- 3. Password -->
@@ -552,6 +555,76 @@ if (session_status() === PHP_SESSION_NONE) {
         toggleIcon.classList.add("fa-eye");
       }
     }
+
+    // Form validation
+    const form = document.getElementById('registerForm');
+    const emailInput = document.getElementById('email');
+    const passwordInput = document.getElementById('password');
+    const confirmPasswordInput = document.getElementById('confirm_password');
+    const errorContainer = document.getElementById('validationError');
+
+    function showError(message) {
+      errorContainer.className = 'alert alert-danger';
+      errorContainer.textContent = message;
+      errorContainer.style.display = 'block';
+      errorContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function hideError() {
+      errorContainer.style.display = 'none';
+    }
+
+    form.addEventListener('submit', function(e) {
+      hideError();
+
+      // Validate email format
+      const email = emailInput.value.trim();
+      if (!email.endsWith('@example.com')) {
+        e.preventDefault();
+        showError('Invalid email format. Email must end with @example.com');
+        emailInput.focus();
+        return false;
+      }
+
+      // Validate password match
+      const password = passwordInput.value;
+      const confirmPassword = confirmPasswordInput.value;
+      if (password !== confirmPassword) {
+        e.preventDefault();
+        showError('Passwords do not match. Please ensure both password fields are identical.');
+        confirmPasswordInput.focus();
+        return false;
+      }
+    });
+
+    // Real-time validation feedback
+    emailInput.addEventListener('blur', function() {
+      const email = this.value.trim();
+      if (email && !email.endsWith('@example.com')) {
+        this.style.border = '2px solid #dc3545';
+      } else {
+        this.style.border = '';
+      }
+    });
+
+    emailInput.addEventListener('focus', function() {
+      hideError();
+    });
+
+    confirmPasswordInput.addEventListener('input', function() {
+      const password = passwordInput.value;
+      const confirmPassword = this.value;
+      
+      if (confirmPassword && password !== confirmPassword) {
+        this.style.border = '2px solid #dc3545';
+      } else {
+        this.style.border = '';
+      }
+    });
+
+    confirmPasswordInput.addEventListener('focus', function() {
+      hideError();
+    });
 
     const themeToggle = document.getElementById('themeToggle');
     const themeIcon = document.getElementById('themeIcon');
